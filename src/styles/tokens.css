@@ -1,0 +1,33 @@
+:root {
+  --neon-magenta: #ff2bd6;
+  --neon-cyan: #00f0ff;
+  --neon-yellow: #ffe600;
+  --neon-green: #50fa7b;
+  --bg-deep: #0a0118;
+  --bg-mid: #1a0033;
+  --bg-cabinet: #2a0a4a;
+
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+
+  --glow-magenta: 0 0 6px var(--neon-magenta), 0 0 14px var(--neon-magenta);
+  --glow-cyan: 0 0 6px var(--neon-cyan), 0 0 14px var(--neon-cyan);
+  --glow-yellow: 0 0 6px var(--neon-yellow), 0 0 14px var(--neon-yellow);
+}
+
+.scanlines {
+  position: relative;
+}
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 1;
+}

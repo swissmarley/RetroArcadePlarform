@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background:
+    radial-gradient(ellipse at 50% 20%, var(--bg-mid) 0%, var(--bg-deep) 70%, #000 100%);
+  color: #fff;
+  font-family: var(--font-pixel);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+#app { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
