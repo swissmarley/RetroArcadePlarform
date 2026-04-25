@@ -1,0 +1,39 @@
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.carousel__track {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  transition: transform 220ms ease-out;
+  will-change: transform;
+}
+
+.carousel__slot {
+  flex: 0 0 auto;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
+  transform-origin: center bottom;
+}
+
+.carousel__slot--focused { transform: scale(1.05); opacity: 1; }
+.carousel__slot--near    { transform: scale(0.85); opacity: 0.85; }
+.carousel__slot--far     { transform: scale(0.7);  opacity: 0.55; }
+
+.carousel__hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
