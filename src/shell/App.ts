@@ -51,6 +51,7 @@ export class App {
   private toast: HTMLDivElement | null = null;
   private banner: HTMLDivElement | null = null;
   private initialsEntry: InitialsEntry | null = null;
+  private gamePaused = false;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -132,15 +133,18 @@ export class App {
       case 'PLAYING': {
         if (input.pressed.has('start') && input.held.has('select')) {
           this.gameHost.unmount();
+          this.gamePaused = false;
           void this.transitionToFloor();
           break;
         }
         if (input.pressed.has('start') && !input.held.has('select')) {
-          // pause toggle is left to the game's instance via tick; but we handle a top-level pause
-          this.gameHost.pause();
-          // simple: unpause on next start press isn't tracked here — game decides
+          this.gamePaused = !this.gamePaused;
+          if (this.gamePaused) this.gameHost.pause();
+          else this.gameHost.resume();
         }
-        this.gameHost.frame(dt, input);
+        if (!this.gamePaused) {
+          this.gameHost.frame(dt, input);
+        }
         break;
       }
       case 'HIGHSCORE_ENTRY': {
@@ -203,10 +207,12 @@ export class App {
       this.flashToast('CABINET OUT OF ORDER');
       return;
     }
+    this.gamePaused = false;
     this.phase = { kind: 'PLAYING', gameId: spec.id };
   }
 
   private onGameExit(gameId: string, reason: 'quit' | 'gameover', finalScore?: number): void {
+    this.gamePaused = false;
     if (reason === 'gameover' && typeof finalScore === 'number' && this.scores.qualifies(gameId, finalScore)) {
       this.gameHost.unmount();
       this.gameLayer.style.display = 'none';

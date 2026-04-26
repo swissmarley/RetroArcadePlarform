@@ -32,6 +32,8 @@ export class GameHost {
     if (!this.instance || this.crashed) return;
     try {
       this.instance.tick(dtMs, input);
+      // tick may have synchronously called services.exit → unmount, which sets instance = null
+      if (!this.instance || this.crashed) return;
       this.instance.render(this.ctx);
     } catch (err) {
       this.crash(err);
