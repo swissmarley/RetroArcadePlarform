@@ -11,3 +11,17 @@ body {
 }
 #app { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
 canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+#app::after {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+  z-index: 6000;
+}

@@ -77,3 +77,16 @@
   letter-spacing: 2px;
   box-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
 }
+
+.carousel__slot--focused .cabinet {
+  box-shadow:
+    0 0 22px rgba(255, 43, 214, 0.85),
+    0 0 50px rgba(255, 43, 214, 0.4),
+    inset 0 0 18px rgba(0, 240, 255, 0.35);
+}
+.carousel__slot--near .cabinet {
+  box-shadow: 0 0 10px rgba(255, 43, 214, 0.4);
+}
+.carousel__slot--far .cabinet {
+  box-shadow: 0 0 4px rgba(255, 43, 214, 0.2);
+}

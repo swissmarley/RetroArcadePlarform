@@ -34,7 +34,7 @@ export class ChiptuneAudio {
       this.master.gain.value = 0.7;
       this.master.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => { /* still suspended; will retry on next call */ });
     return this.ctx;
   }
 

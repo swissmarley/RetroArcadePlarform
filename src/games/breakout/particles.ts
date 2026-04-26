@@ -66,9 +66,14 @@ export class ScreenShake {
     if (this.remaining === 0) this.intensity = 0;
   }
 
+  /**
+   * Translate the canvas by a small random offset based on remaining shake intensity.
+   * The caller MUST wrap their render in ctx.save() / ctx.restore() — apply only translates,
+   * it does not save state.
+   */
   apply(ctx: CanvasRenderingContext2D): void {
     if (this.remaining <= 0) return;
-    const k = this.intensity * (this.remaining > 0 ? 1 : 0);
+    const k = this.intensity;
     const dx = (Math.random() - 0.5) * 2 * k;
     const dy = (Math.random() - 0.5) * 2 * k;
     ctx.translate(dx, dy);
