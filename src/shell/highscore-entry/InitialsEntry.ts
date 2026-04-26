@@ -17,6 +17,7 @@ export class InitialsEntry {
   private idleSince: number;
   private lastRepeatAt = 0;
   private repeatDir: -1 | 0 | 1 = 0;
+  private firstRepeatPending = false;
   private done = false;
 
   constructor(private props: InitialsEntryProps) {
@@ -29,10 +30,12 @@ export class InitialsEntry {
     `;
     this.el.innerHTML = `
       <div style="color: var(--neon-yellow); text-shadow: var(--glow-yellow); letter-spacing: 4px; font-size: 18px;">NEW HIGH SCORE</div>
-      <div style="margin-top: 14px; color: var(--neon-cyan); font-size: 12px;">SCORE ${this.props.score}</div>
+      <div data-score style="margin-top: 14px; color: var(--neon-cyan); font-size: 12px;"></div>
       <div data-slots style="display:flex; gap: 24px; margin-top: 36px; font-size: 36px;"></div>
       <div style="margin-top: 28px; color: var(--neon-cyan); font-size: 9px; letter-spacing: 2px;">▲▼ LETTER &nbsp; ◀▶ SLOT &nbsp; ⏎ CONFIRM</div>
     `;
+    const scoreEl = this.el.querySelector('[data-score]') as HTMLDivElement;
+    scoreEl.textContent = `SCORE ${this.props.score}`;
     this.idleSince = performance.now();
     this.render();
   }
@@ -72,9 +75,15 @@ export class InitialsEntry {
       const stillHeld =
         (this.repeatDir === -1 && frame.held.has('up')) ||
         (this.repeatDir === 1 && frame.held.has('down'));
-      if (!stillHeld) this.repeatDir = 0;
-      else if (nowMs >= this.lastRepeatAt + REPEAT_INTERVAL_MS) {
-        this.cycleLetter(this.repeatDir, nowMs);
+      if (!stillHeld) {
+        this.repeatDir = 0;
+        this.firstRepeatPending = false;
+      } else {
+        const wait = this.firstRepeatPending ? REPEAT_INITIAL_MS : REPEAT_INTERVAL_MS;
+        if (nowMs - this.lastRepeatAt >= wait) {
+          this.cycleLetter(this.repeatDir, nowMs);
+          this.firstRepeatPending = false;
+        }
       }
     }
 
@@ -88,8 +97,10 @@ export class InitialsEntry {
   private cycleLetter(dir: -1 | 1, nowMs: number): void {
     const cur = this.letters[this.slotIdx] ?? 0;
     this.letters[this.slotIdx] = (cur + dir + ALPHABET.length) % ALPHABET.length;
+    // arming a fresh hold (came from frame.pressed.has) → first repeat must wait REPEAT_INITIAL_MS
+    if (this.repeatDir !== dir) this.firstRepeatPending = true;
     this.repeatDir = dir;
-    this.lastRepeatAt = nowMs + (this.lastRepeatAt === 0 ? REPEAT_INITIAL_MS - REPEAT_INTERVAL_MS : 0);
+    this.lastRepeatAt = nowMs;
   }
 
   private submit(): void {
