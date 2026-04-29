@@ -17,7 +17,8 @@ export type SfxName =
   | 'brick-break'
   | 'life-lost'
   | 'gameover'
-  | 'highscore';
+  | 'highscore'
+  | 'tetris-clear';
 
 export type AmbientName = 'floor-hum';
 
