@@ -1,9 +1,9 @@
 import type {
   GameModule, GameInstance, GameHost as GameHostInfo, Services, InputFrame,
 } from '../../runtime/GameModule.js';
-import { BagRandomizer, SHAPES, type PieceKind } from './pieces.js';
+import { BagRandomizer, type PieceKind } from './pieces.js';
 import {
-  BOARD_W, BOARD_H, makeBoard, collides, lockPiece, findFullRows, clearRows, ghostY,
+  makeBoard, collides, lockPiece, findFullRows, clearRows, ghostY,
   type Board, type Piece,
 } from './board.js';
 import { drawScene, fitToCanvas, type Scene } from './render.js';
@@ -210,7 +210,7 @@ class TetrisInstance implements GameInstance {
 
     if (this.phase === 'locking') {
       this.lockTimer -= dtMs;
-      if (this.lockTimer <= 0 || this.lockResets >= MAX_LOCK_RESETS && this.isOnGround()) {
+      if (this.lockTimer <= 0 || (this.lockResets >= MAX_LOCK_RESETS && this.isOnGround())) {
         this.commitLock();
       }
     }
