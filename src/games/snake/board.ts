@@ -57,7 +57,7 @@ export function randomEmptyCell(
   for (const s of snakeSegs) occupied.add(cellKey(s));
   for (let y = 0; y < GRID_H; y++) {
     for (let x = 0; x < GRID_W; x++) {
-      if (!occupied.has(`${x},${y}`)) free.push({ x, y });
+      if (!occupied.has(cellKey({ x, y }))) free.push({ x, y });
     }
   }
   if (free.length === 0) return null;
