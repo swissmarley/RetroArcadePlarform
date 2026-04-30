@@ -74,3 +74,78 @@ export function reflectOffPaddle(ball: Ball, paddle: Paddle): Ball {
 
   return { ...ball, vx, vy, speed: newSpeed };
 }
+
+export type AdvanceEvent =
+  | { kind: 'wall-bounce' }
+  | { kind: 'paddle-hit'; side: Side };
+
+export interface PaddleRef { side: Side; paddle: Paddle }
+
+export interface AdvanceResult {
+  ball: Ball;
+  events: AdvanceEvent[];
+}
+
+const SUBSTEP_MAX_PX = 2;
+
+function aabbOverlap(b: Ball, p: Paddle): boolean {
+  return (
+    b.x < p.x + p.w &&
+    b.x + BALL_SIZE > p.x &&
+    b.y < p.y + p.h &&
+    b.y + BALL_SIZE > p.y
+  );
+}
+
+/**
+ * Advance `ball` by `dtSec` seconds, slicing motion into substeps so no
+ * substep moves more than 2 px (no tunneling). Reflects off top/bottom
+ * walls (`COURT_TOP`/`COURT_BOTTOM`) and off any provided paddles.
+ *
+ * Does NOT detect ball-leaves-court (caller handles `ball.x < 0` / `> VIEW_W`
+ * after this returns).
+ */
+export function advanceBall(
+  ball: Ball,
+  paddles: ReadonlyArray<PaddleRef>,
+  dtSec: number,
+): AdvanceResult {
+  const events: AdvanceEvent[] = [];
+  const totalDist = Math.hypot(ball.vx, ball.vy) * dtSec;
+  const steps = Math.max(1, Math.ceil(totalDist / SUBSTEP_MAX_PX));
+  const stepDt = dtSec / steps;
+  let b: Ball = { ...ball };
+
+  for (let i = 0; i < steps; i++) {
+    b = { ...b, x: b.x + b.vx * stepDt, y: b.y + b.vy * stepDt };
+
+    // Walls
+    if (b.y < COURT_TOP) {
+      b = { ...b, y: COURT_TOP, vy: -b.vy };
+      events.push({ kind: 'wall-bounce' });
+    } else if (b.y + BALL_SIZE > COURT_BOTTOM) {
+      b = { ...b, y: COURT_BOTTOM - BALL_SIZE, vy: -b.vy };
+      events.push({ kind: 'wall-bounce' });
+    }
+
+    // Paddles
+    for (const ref of paddles) {
+      if (!aabbOverlap(b, ref.paddle)) continue;
+      // Only register a hit if the ball is moving toward this paddle's interior.
+      const movingTowardLeft  = ref.side === 'left'  && b.vx < 0;
+      const movingTowardRight = ref.side === 'right' && b.vx > 0;
+      if (!movingTowardLeft && !movingTowardRight) continue;
+
+      const reflected = reflectOffPaddle(b, ref.paddle);
+      // Snap ball x to the outside face of the paddle.
+      const snappedX = ref.side === 'left'
+        ? ref.paddle.x + ref.paddle.w
+        : ref.paddle.x - BALL_SIZE;
+      b = { ...reflected, x: snappedX };
+      events.push({ kind: 'paddle-hit', side: ref.side });
+      break; // only one paddle hit per substep
+    }
+  }
+
+  return { ball: b, events };
+}
