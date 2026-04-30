@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import pong from '../../../src/games/pong/index.js';
 import type {
   GameHost, Services, InputFrame, Action,
@@ -81,5 +81,70 @@ describe('PongInstance — serve phase', () => {
     expect(state.phase).toBe('rallying');
     expect(Math.abs(state.ball.vx)).toBeGreaterThan(0);
     expect(state.ball.speed).toBeCloseTo(BALL_BASE_SPEED, 3);
+  });
+});
+
+describe('PongInstance — rallying', () => {
+  it('player paddle hit increments hits and score and plays paddle-bounce', () => {
+    const services = makeServices();
+    const inst = pong.mount(makeHost(), services);
+
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+      __debug(): { hits: number; score: number; phase: string; paddleL: { y: number } };
+    };
+    internal.__forceRally({ x: 14, y: 120 - BALL_SIZE / 2, vx: -200, vy: 0, speed: 200 });
+
+    inst.tick(0, frame());
+    inst.tick(1000 / 60, frame());
+
+    const state = internal.__debug();
+    expect(state.hits).toBe(1);
+    expect(state.score).toBe(1);
+    expect(state.phase).toBe('rallying');
+    expect(services.played).toContain('paddle-bounce');
+  });
+
+  it('ball exiting left transitions phase to over', () => {
+    const services = makeServices();
+    const inst = pong.mount(makeHost(), services);
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+      __debug(): { phase: string };
+    };
+    internal.__forceRally({ x: 5, y: 120, vx: -600, vy: 0, speed: 600 });
+    inst.tick(1000 / 60, frame());
+    expect(internal.__debug().phase).toBe('over');
+    expect(services.played).toContain('gameover');
+  });
+
+  it('ball exiting right awards +5 ACE and enters aceFlash', () => {
+    const services = makeServices();
+    const inst = pong.mount(makeHost(), services);
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+      __debug(): { phase: string; score: number };
+      __setCpuWhiff(on: boolean): void;
+    };
+    internal.__setCpuWhiff(true);
+    internal.__forceRally({ x: 315, y: 120, vx: 600, vy: 0, speed: 600 });
+    internal.__setCpuWhiff(true); // re-set after __forceRally cleared it
+    inst.tick(1000 / 60, frame());
+    const dbg = internal.__debug();
+    expect(dbg.phase).toBe('aceFlash');
+    expect(dbg.score).toBe(5);
+  });
+
+  it('CPU paddle tracks ball when ball moves toward it', () => {
+    const inst = pong.mount(makeHost(), makeServices());
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+      __debug(): { paddleR: { y: number } };
+    };
+    internal.__forceRally({ x: 160, y: 50, vx: 200, vy: 0, speed: 200 });
+    const before = internal.__debug().paddleR.y;
+    for (let i = 0; i < 30; i++) inst.tick(1000 / 60, frame());
+    const after = internal.__debug().paddleR.y;
+    expect(after).toBeLessThan(before);
   });
 });
