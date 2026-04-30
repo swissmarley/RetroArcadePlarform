@@ -12,10 +12,11 @@ import type { GameModule, AttractHandle } from '../runtime/GameModule.js';
 
 import breakout from '../games/breakout/index.js';
 import tetris from '../games/tetris/index.js';
+import pong from '../games/pong/index.js';
 
 const SPECS: CabinetSpec[] = [
   { id: 'snake',     title: 'SNAKE',     locked: true  },
-  { id: 'pong',      title: 'PONG',      locked: true  },
+  { id: 'pong',      title: 'PONG',      locked: false },
   { id: 'breakout',  title: 'BREAKOUT',  locked: false },
   { id: 'tetris',    title: 'TETRIS',    locked: false },
   { id: 'invaders',  title: 'INVADERS',  locked: true  },
@@ -24,6 +25,7 @@ const SPECS: CabinetSpec[] = [
 const GAMES: Record<string, GameModule> = {
   breakout,
   tetris,
+  pong,
 };
 
 type Phase =
