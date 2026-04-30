@@ -219,7 +219,7 @@ class PongInstance implements GameInstance {
       paddleL: this.paddleL,
       paddleR: this.paddleR,
       ball: this.ball,
-      ballVisible: this.phase.kind === 'rallying' || this.phase.kind === 'over',
+      ballVisible: this.phase.kind !== 'aceFlash',
       score: this.score,
       hits: this.hits,
       hudVisible: true,
