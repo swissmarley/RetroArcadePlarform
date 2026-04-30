@@ -18,6 +18,7 @@ const RECIPES: Record<SfxName, Recipe> = {
   'life-lost':      { type: 'sawtooth', freqStart: 330,  freqEnd: 110,  durationMs: 360, gainPeak: 0.30 },
   'gameover':       { type: 'sawtooth', freqStart: 220,  freqEnd: 55,   durationMs: 800, gainPeak: 0.35 },
   'highscore':      { type: 'square',   freqStart: 660,  freqEnd: 1760, durationMs: 600, gainPeak: 0.28 },
+  'tetris-clear':   { type: 'square',   freqStart: 660,  freqEnd: 1980, durationMs: 320, gainPeak: 0.30 },
 };
 
 export class ChiptuneAudio {
