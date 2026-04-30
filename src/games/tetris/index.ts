@@ -7,6 +7,7 @@ import {
   type Board, type Piece,
 } from './board.js';
 import { drawScene, fitToCanvas, type Scene } from './render.js';
+import { makeAttract } from './attract.js';
 
 const SOFT_DROP_MULT = 20;
 const HARD_DROP_BONUS = 2;
@@ -284,6 +285,9 @@ const tetris: GameModule = {
   meta: { id: 'tetris', title: 'TETRIS', paletteHint: ['#00f0ff', '#ff2bd6', '#ffe600'] },
   mount(host, services) {
     return new TetrisInstance(host, services);
+  },
+  attract(canvas) {
+    return makeAttract(canvas);
   },
 };
 
