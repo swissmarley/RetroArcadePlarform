@@ -148,3 +148,36 @@ describe('PongInstance — rallying', () => {
     expect(after).toBeLessThan(before);
   });
 });
+
+describe('PongInstance — phase timing', () => {
+  it('exits after GAMEOVER_HOLD_MS in over phase', () => {
+    const services = makeServices();
+    const inst = pong.mount(makeHost(), services);
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+    };
+    internal.__forceRally({ x: 5, y: 120, vx: -600, vy: 0, speed: 600 });
+    inst.tick(1000 / 60, frame());
+    expect(services.exitCalls).toEqual([]);
+    inst.tick(GAMEOVER_HOLD_MS + 50, frame());
+    expect(services.exitCalls).toHaveLength(1);
+    expect(services.exitCalls[0]?.reason).toBe('gameover');
+  });
+
+  it('after ACE flash re-serves toward player', () => {
+    const services = makeServices();
+    const inst = pong.mount(makeHost(), services);
+    const internal = inst as unknown as {
+      __forceRally(b: { x: number; y: number; vx: number; vy: number; speed: number }): void;
+      __setCpuWhiff(on: boolean): void;
+      __debug(): { phase: string };
+    };
+    internal.__forceRally({ x: 315, y: 120, vx: 600, vy: 0, speed: 600 });
+    internal.__setCpuWhiff(true);
+    inst.tick(1000 / 60, frame());
+    expect(internal.__debug().phase).toBe('aceFlash');
+
+    inst.tick(700, frame());
+    expect(internal.__debug().phase).toBe('serving');
+  });
+});
