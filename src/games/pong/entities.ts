@@ -53,3 +53,24 @@ export function clampPaddleY(y: number): number {
   const max = COURT_BOTTOM - PADDLE_H;
   return y < min ? min : y > max ? max : y;
 }
+
+/**
+ * Compute the post-collision ball state given an incoming ball and the paddle it hit.
+ * Caller is responsible for snapping ball x to the paddle face and any score updates.
+ * Caller is responsible for floor-ramping speed for player hits (see spec).
+ */
+export function reflectOffPaddle(ball: Ball, paddle: Paddle): Ball {
+  const ballCenterY = ball.y + BALL_SIZE / 2;
+  const paddleCenterY = paddle.y + paddle.h / 2;
+  let t = (ballCenterY - paddleCenterY) / (paddle.h / 2);
+  if (t > 1) t = 1;
+  if (t < -1) t = -1;
+
+  const angle = t * MAX_PADDLE_BOUNCE_DEG * (Math.PI / 180);
+  const newSpeed = Math.min(BALL_SPEED_CAP, ball.speed * PADDLE_SPEEDUP);
+  const dirX = ball.vx >= 0 ? -1 : +1; // flip
+  const vx = newSpeed * Math.cos(angle) * dirX;
+  const vy = newSpeed * Math.sin(angle);
+
+  return { ...ball, vx, vy, speed: newSpeed };
+}
