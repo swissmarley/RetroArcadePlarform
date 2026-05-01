@@ -3,7 +3,7 @@ import {
   TILE,
   type Dir, dirVec, oppositeDir, isOpposite,
   tileFromPx, pxFromTile, tileCenterPx,
-  distSq, manhattan,
+  distSq, manhattan, DIR_TIE_ORDER,
 } from '../../../src/games/pacman/entities.js';
 
 describe('TILE', () => {
@@ -47,5 +47,11 @@ describe('distSq / manhattan', () => {
   });
   it('manhattan sums abs deltas', () => {
     expect(manhattan({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(7);
+  });
+});
+
+describe('DIR_TIE_ORDER', () => {
+  it('is up, left, down, right (canonical ghost tie-break order)', () => {
+    expect(DIR_TIE_ORDER).toEqual(['up', 'left', 'down', 'right']);
   });
 });

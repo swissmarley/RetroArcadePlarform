@@ -3,7 +3,10 @@ export const TILE = 8;
 
 export type Dir = 'up' | 'down' | 'left' | 'right';
 
+/** Continuous pixel-space position. */
 export interface Vec { x: number; y: number; }
+
+/** Discrete tile-grid position (integer coords). */
 export interface TilePos { x: number; y: number; }
 
 const DIR_VECS: Record<Dir, Vec> = {
