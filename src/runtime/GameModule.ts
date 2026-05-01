@@ -18,7 +18,11 @@ export type SfxName =
   | 'life-lost'
   | 'gameover'
   | 'highscore'
-  | 'tetris-clear';
+  | 'tetris-clear'
+  | 'pac-chomp'
+  | 'pac-eat-ghost'
+  | 'pac-eat-fruit'
+  | 'pac-power';
 
 export type AmbientName = 'floor-hum';
 
