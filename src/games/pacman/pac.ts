@@ -1,6 +1,6 @@
 import { TILE, type Dir, dirVec, isOpposite, tileFromPx } from './entities.js';
 import {
-  MAZE_VIEW_W, isWalkable, PAC_SPAWN, isTunnel, TUNNEL_ROW,
+  GRID_W, MAZE_VIEW_W, isWalkable, PAC_SPAWN, TUNNEL_ROW,
 } from './maze.js';
 
 export interface PacState {
@@ -34,8 +34,11 @@ export function makePac(): PacState {
  */
 function canEnter(x: number, y: number, d: Dir): boolean {
   const ty = tileFromPx(y);
-  // Tunnel row: horizontal movement is always legal (exits wrap around).
-  if (ty === TUNNEL_ROW && (d === 'left' || d === 'right')) return true;
+  if (ty === TUNNEL_ROW && (d === 'left' || d === 'right')) {
+    const nextTx = tileFromPx(x + dirVec(d).x * TILE / 2);
+    if (nextTx < 0 || nextTx >= GRID_W) return true;
+    // In-bounds tunnel tiles fall through to normal isWalkable check.
+  }
 
   const v = dirVec(d);
   const tx = tileFromPx(x + v.x * TILE / 2);
@@ -103,7 +106,9 @@ export function stepPac(p: PacState, speedPxPerSec: number, dtMs: number): PacSt
 
   // 4. Tunnel wrap (row 14).
   const ty = tileFromPx(y);
-  if (isTunnel(tileFromPx(x), ty) || ty === TUNNEL_ROW) {
+  // Wrap at tunnel row. isTunnel() is not checked here because tileFromPx(x) is
+  // out-of-bounds (-1 or 28) at the wrap thresholds, so only ty === TUNNEL_ROW matters.
+  if (ty === TUNNEL_ROW) {
     if (x < -TILE / 2) x = MAZE_VIEW_W + TILE / 2;
     else if (x > MAZE_VIEW_W + TILE / 2) x = -TILE / 2;
   }
