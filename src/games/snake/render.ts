@@ -66,9 +66,17 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
   ctx.fillStyle = COLOR_BG;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  ctx.strokeStyle = COLOR_GRID;
+  // Play-field background tint so the arena reads as a distinct area
+  ctx.fillStyle = '#140026';
+  ctx.fillRect(PLAY_X, PLAY_Y, PLAY_W, PLAY_H);
+
+  // Neon double border — outer cyan glow, inner magenta line
+  ctx.strokeStyle = COLOR_APPLE; // cyan
+  ctx.lineWidth = 2;
+  ctx.strokeRect(PLAY_X - 2, PLAY_Y - 2, PLAY_W + 4, PLAY_H + 4);
+  ctx.strokeStyle = COLOR_BODY; // magenta
   ctx.lineWidth = 1;
-  ctx.strokeRect(PLAY_X - 1, PLAY_Y - 1, PLAY_W + 2, PLAY_H + 2);
+  ctx.strokeRect(PLAY_X - 0.5, PLAY_Y - 0.5, PLAY_W + 1, PLAY_H + 1);
 
   ctx.fillStyle = COLOR_OBST;
   for (const k of s.obstacles) {
