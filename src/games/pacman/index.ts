@@ -1,11 +1,10 @@
 import type {
   GameModule, GameInstance, GameHost, Services, InputFrame,
 } from '../../runtime/GameModule.js';
-import { TILE, type Dir, tileFromPx, dirVec } from './entities.js';
+import { TILE, type Dir, tileFromPx, oppositeDir } from './entities.js';
 import {
-  GRID_W,
   initialDots, initialPellets, key, isTunnel,
-  GHOST_HOME, HOUSE_DOOR_TILE, HOUSE_CENTER, PAC_SPAWN,
+  HOUSE_DOOR_TILE, HOUSE_CENTER,
 } from './maze.js';
 import { makePac, stepPac, type PacState } from './pac.js';
 import {
@@ -40,7 +39,8 @@ type TopPhase =
   | { kind: 'ready';         remainingMs: number }
   | { kind: 'playing' }
   | { kind: 'ghostEatFreeze'; remainingMs: number; ghostName: GhostName; popupX: number; popupY: number; popupScore: number }
-  | { kind: 'dying';         remainingMs: number }
+  | { kind: 'dying'; sub: 'freeze'; remainingMs: number }
+  | { kind: 'dying'; sub: 'death';  remainingMs: number }
   | { kind: 'respawnReady';  remainingMs: number }
   | { kind: 'levelClear';    remainingMs: number }
   | { kind: 'over';          remainingMs: number };
@@ -65,7 +65,6 @@ class PacmanInstance implements GameInstance {
   private dots: Set<string>;
   private pellets: Set<string>;
   private dotsEaten: number;        // cumulative for fruit spawn trigger
-  private dotsRemaining: number;
   private fruit: FruitState | null;
   private fruitHistory: string[];
   private ghostEatChain: number;
@@ -85,7 +84,7 @@ class PacmanInstance implements GameInstance {
   constructor(private host: GameHost, private services: Services) {
     this.level = 1;
     this.score = 0;
-    this.highScore = 0;
+    this.highScore = this.services.scores.get()[0]?.score ?? 0;
     this.lives = 3;
     this.paused = false;
     this.pelletBlinkAccum = 0;
@@ -105,7 +104,6 @@ class PacmanInstance implements GameInstance {
     this.dots = dots;
     this.pellets = pellets;
     this.dotsEaten = 0;
-    this.dotsRemaining = dots.size + pellets.size;
     this.pac = pac;
     this.ghosts = ghosts;
     this.phase = phase;
@@ -202,7 +200,7 @@ class PacmanInstance implements GameInstance {
       // Reverse all non-eaten, non-house ghosts and update their mode.
       for (const g of this.ghosts) {
         if (g.mode === 'eaten' || g.mode === 'inHouse' || g.mode === 'leavingHouse') continue;
-        g.dir = this.oppositeDir(g.dir);
+        g.dir = oppositeDir(g.dir);
         g.mode = this.phase.mode;
       }
     } else {
@@ -285,8 +283,6 @@ class PacmanInstance implements GameInstance {
   }
 
   private handlePickups(): void {
-    const tx = tileFromPx(this.pac.x - TILE / 2 + 1);
-    const ty = tileFromPx(this.pac.y - TILE / 2 + 1);
     // Use center tile for collection.
     const cx = tileFromPx(this.pac.x);
     const cy = tileFromPx(this.pac.y);
@@ -295,7 +291,6 @@ class PacmanInstance implements GameInstance {
     if (this.dots.has(dotKey)) {
       this.dots.delete(dotKey);
       this.dotsEaten += 1;
-      this.dotsRemaining -= 1;
       this.noDotMs = 0;
       const prev = this.score;
       this.score += DOT_SCORE;
@@ -310,9 +305,6 @@ class PacmanInstance implements GameInstance {
         this.incrementPersonalCounter();
       } else {
         this.globalCounter += 1;
-        if (this.globalCounter >= 32) {
-          this.globalCounterActive = false;
-        }
       }
 
       if (fruitSpawnAt(this.dotsEaten) && this.fruit === null) {
@@ -330,7 +322,6 @@ class PacmanInstance implements GameInstance {
     if (this.pellets.has(pelletKey)) {
       this.pellets.delete(pelletKey);
       this.dotsEaten += 1;
-      this.dotsRemaining -= 1;
       this.noDotMs = 0;
       const prev = this.score;
       this.score += PELLET_SCORE;
@@ -348,16 +339,13 @@ class PacmanInstance implements GameInstance {
       for (const g of this.ghosts) {
         if (g.mode === 'inHouse' || g.mode === 'leavingHouse' || g.mode === 'eaten') continue;
         g.mode = 'frightened';
-        g.dir = this.oppositeDir(g.dir);
+        g.dir = oppositeDir(g.dir);
       }
 
       if (!this.globalCounterActive) {
         this.incrementPersonalCounter();
       } else {
         this.globalCounter += 1;
-        if (this.globalCounter >= 32) {
-          this.globalCounterActive = false;
-        }
       }
 
       if (fruitSpawnAt(this.dotsEaten) && this.fruit === null) {
@@ -384,9 +372,8 @@ class PacmanInstance implements GameInstance {
           this.services.audio.play('highscore');
         }
         this.services.audio.play('pac-eat-fruit');
-        if (!this.fruitHistory.includes(cfg.fruit.kind)) {
-          this.fruitHistory.push(cfg.fruit.kind);
-        }
+        this.fruitHistory.push(cfg.fruit.kind);
+        if (this.fruitHistory.length > 7) this.fruitHistory.shift();
         this.fruit = null;
       }
     }
@@ -431,6 +418,11 @@ class PacmanInstance implements GameInstance {
         g.mode = 'leavingHouse';
         break; // only release one at a time
       }
+    }
+
+    if (this.globalCounterActive && this.globalCounter >= 32) {
+      this.globalCounterActive = false;
+      this.globalCounter = 0;
     }
   }
 
@@ -482,16 +474,19 @@ class PacmanInstance implements GameInstance {
           else if (g.name === 'clyde') target = clydeTarget({ x: tileFromPx(g.x), y: tileFromPx(g.y) }, pacTile);
         }
 
-        // Elroy speed boost for blinky (already in scatter/chase branch, not frightened).
-        if (g.name === 'blinky') {
+        // Elroy speed boost for blinky — only when all ghosts are out of the house.
+        const anyHousebound = this.ghosts.some(gh =>
+          gh.mode === 'inHouse' || gh.mode === 'leavingHouse');
+        if (g.name === 'blinky' && !anyHousebound && (g.mode === 'chase' || g.mode === 'scatter')) {
           if (dotsLeft <= cfg.elroy2DotsLeft) speed = speedFromPct(cfg.elroy2SpeedPct);
           else if (dotsLeft <= cfg.elroy1DotsLeft) speed = speedFromPct(cfg.elroy1SpeedPct);
         }
+      }
 
-        // Tunnel speed limit.
-        if (isTunnel(tileFromPx(g.x), tileFromPx(g.y))) {
-          speed = Math.min(speed, speedFromPct(cfg.ghostTunnelSpeedPct));
-        }
+      // Tunnel speed limit applies to all modes except eaten.
+      const ghostTile = { x: tileFromPx(g.x), y: tileFromPx(g.y) };
+      if (isTunnel(ghostTile.x, ghostTile.y) && g.mode !== 'eaten') {
+        speed = Math.min(speed, speedFromPct(cfg.ghostTunnelSpeedPct));
       }
 
       this.ghosts[i] = stepGhost(g, speed, dtMs, target, Math.random);
@@ -532,8 +527,8 @@ class PacmanInstance implements GameInstance {
         };
         return;
       } else if (g.mode === 'scatter' || g.mode === 'chase') {
-        // Pac dies.
-        this.top = { kind: 'dying', remainingMs: DEATH_MS };
+        // Pac dies — start with world freeze, then death animation.
+        this.top = { kind: 'dying', sub: 'freeze', remainingMs: GHOST_EAT_FREEZE_MS };
         this.services.audio.play('life-lost');
         this.services.vibrate?.([60]);
         return;
@@ -552,8 +547,18 @@ class PacmanInstance implements GameInstance {
   }
 
   private tickDying(dtMs: number): void {
-    const t = this.top as { kind: 'dying'; remainingMs: number };
+    const t = this.top as { kind: 'dying'; sub: 'freeze' | 'death'; remainingMs: number };
     const remaining = t.remainingMs - dtMs;
+    if (t.sub === 'freeze') {
+      if (remaining <= 0) {
+        // Freeze over — start death animation.
+        this.top = { kind: 'dying', sub: 'death', remainingMs: DEATH_MS };
+      } else {
+        this.top = { kind: 'dying', sub: 'freeze', remainingMs: remaining };
+      }
+      return;
+    }
+    // sub === 'death'
     if (remaining <= 0) {
       this.lives -= 1;
       if (this.lives <= 0) {
@@ -564,7 +569,7 @@ class PacmanInstance implements GameInstance {
         this.top = { kind: 'respawnReady', remainingMs: RESPAWN_READY_MS };
       }
     } else {
-      this.top = { kind: 'dying', remainingMs: remaining };
+      this.top = { kind: 'dying', sub: 'death', remainingMs: remaining };
     }
   }
 
@@ -622,7 +627,6 @@ class PacmanInstance implements GameInstance {
     this.dots = dots;
     this.pellets = pellets;
     this.dotsEaten = 0;
-    this.dotsRemaining = dots.size + pellets.size;
     this.pac = pac;
     this.ghosts = ghosts;
     this.phase = phase;
@@ -632,11 +636,6 @@ class PacmanInstance implements GameInstance {
     this.ghostEatChain = 0;
     this.fruit = null;
     this.top = { kind: 'ready', remainingMs: READY_MS };
-  }
-
-  private oppositeDir(d: Dir): Dir {
-    const map: Record<Dir, Dir> = { left: 'right', right: 'left', up: 'down', down: 'up' };
-    return map[d];
   }
 
   // ─── Render ──────────────────────────────────────────────────────────────────
@@ -653,11 +652,17 @@ class PacmanInstance implements GameInstance {
     let pacVisible = true;
     let pacFrame: PacFrame = this.pacFrame;
     if (top.kind === 'dying') {
-      const progress = 1 - (top.remainingMs / DEATH_MS);
-      // Death animation: open → half → invisible at end.
-      if (progress < 0.33) pacFrame = 'open';
-      else if (progress < 0.66) pacFrame = 'half';
-      else pacVisible = false;
+      if (top.sub === 'freeze') {
+        // World is frozen — pac is still visible.
+        pacVisible = true;
+        pacFrame = this.pacFrame;
+      } else {
+        // sub === 'death': run death animation.
+        const progress = 1 - (top.remainingMs / DEATH_MS);
+        if (progress < 0.33) pacFrame = 'open';
+        else if (progress < 0.66) pacFrame = 'half';
+        else pacVisible = false;
+      }
     } else if (top.kind === 'ghostEatFreeze') {
       pacVisible = false;
     }
@@ -718,7 +723,7 @@ class PacmanInstance implements GameInstance {
         ? { x: this.fruit.x, y: this.fruit.y, kind: this.fruit.kind }
         : null,
       score: this.score,
-      highScore: this.highScore,
+      highScore: Math.max(this.highScore, this.score),
       level: this.level,
       lives: this.lives,
       fruitHistory: this.fruitHistory,
