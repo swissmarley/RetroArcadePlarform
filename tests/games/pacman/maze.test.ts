@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   GRID_W, GRID_H, MAZE_VIEW_W, MAZE_VIEW_H,
   TUNNEL_ROW, SCATTER_BLINKY, SCATTER_PINKY, SCATTER_INKY, SCATTER_CLYDE,
-  HOUSE_DOOR_TILE, HOUSE_CENTER, GHOST_HOME,
+  HOUSE_DOOR_TILE, HOUSE_CENTER, GHOST_HOME, PAC_SPAWN,
   tileAt, isWall, isWalkable, isDoor, isTunnel,
   initialDots, initialPellets,
   TileCode,
@@ -80,6 +80,9 @@ describe('ghost home positions', () => {
     expect(GHOST_HOME.clyde).toEqual({ x: 15, y: 14 });
     expect(HOUSE_CENTER).toEqual({ x: 13, y: 14 });
     expect(HOUSE_DOOR_TILE).toEqual({ x: 13, y: 12 });
+  });
+  it('PAC_SPAWN is at (13,23)', () => {
+    expect(PAC_SPAWN).toEqual({ x: 13, y: 23 });
   });
 });
 

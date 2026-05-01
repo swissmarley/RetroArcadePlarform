@@ -65,6 +65,9 @@ function decode(ch: string): TileCode {
 }
 
 function loadGrid(): TileCode[][] {
+  if (RAW.length !== GRID_H) {
+    throw new Error(`RAW has ${RAW.length} rows (expected ${GRID_H})`);
+  }
   const rows: TileCode[][] = [];
   for (let y = 0; y < GRID_H; y++) {
     const line = RAW[y]!;
@@ -136,6 +139,7 @@ export const SCATTER_INKY:   TilePos = { x: 27, y: 31 };
 export const SCATTER_CLYDE:  TilePos = { x: 0,  y: 31 };
 
 // Ghost-house geometry.
+/** Left tile of the two-tile ghost-house door (x=13 and x=14 are both DOOR tiles). */
 export const HOUSE_DOOR_TILE: TilePos = { x: 13, y: 12 };
 export const HOUSE_CENTER:    TilePos = { x: 13, y: 14 };
 export const GHOST_HOME = {
