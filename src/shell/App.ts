@@ -22,6 +22,11 @@ const SPECS: CabinetSpec[] = [
   { id: 'breakout',  title: 'BREAKOUT',  locked: false },
   { id: 'tetris',    title: 'TETRIS',    locked: false },
   { id: 'invaders',  title: 'INVADERS',  locked: false },
+  { id: 'pacman',      title: 'PACMAN',      locked: true },
+  { id: 'frogger',     title: 'FROGGER',     locked: true },
+  { id: 'donkeykong',  title: 'DONKEY KONG', locked: true },
+  { id: 'mario',       title: 'MARIO',       locked: true },
+  { id: 'paperboy',    title: 'PAPERBOY',    locked: true },
 ];
 
 const GAMES: Record<string, GameModule> = {
