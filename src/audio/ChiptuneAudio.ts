@@ -19,6 +19,10 @@ const RECIPES: Record<SfxName, Recipe> = {
   'gameover':       { type: 'sawtooth', freqStart: 220,  freqEnd: 55,   durationMs: 800, gainPeak: 0.35 },
   'highscore':      { type: 'square',   freqStart: 660,  freqEnd: 1760, durationMs: 600, gainPeak: 0.28 },
   'tetris-clear':   { type: 'square',   freqStart: 660,  freqEnd: 1980, durationMs: 320, gainPeak: 0.30 },
+  'pac-chomp':      { type: 'square',   freqStart: 660,  freqEnd: 880,  durationMs: 40,  gainPeak: 0.16 },
+  'pac-eat-ghost':  { type: 'square',   freqStart: 220,  freqEnd: 1320, durationMs: 220, gainPeak: 0.28 },
+  'pac-eat-fruit':  { type: 'square',   freqStart: 880,  freqEnd: 1760, durationMs: 180, gainPeak: 0.24 },
+  'pac-power':      { type: 'sawtooth', freqStart: 110,  freqEnd: 880,  durationMs: 320, gainPeak: 0.30 },
 };
 
 export class ChiptuneAudio {
