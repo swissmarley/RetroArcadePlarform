@@ -457,12 +457,12 @@ class PacmanInstance implements GameInstance {
         const dist = Math.abs(g.x - (HOUSE_DOOR_TILE.x * TILE + TILE / 2))
                    + Math.abs(g.y - (HOUSE_DOOR_TILE.y * TILE + TILE / 2));
         if (dist < TILE) {
-          this.ghosts[i] = { ...g, mode: this.phase.mode };
+          this.ghosts[i] = { ...g, mode: this.phase.mode, dir: 'left' };
           continue;
         }
       } else if (g.mode === 'eaten') {
         target = HOUSE_CENTER;
-        speed = speedFromPct(cfg.ghostSpeedPct) * 2; // eaten ghosts move fast
+        speed = speedFromPct(cfg.ghostSpeedPct + 50); // eaten ghosts move fast
         const dist = Math.abs(g.x - (HOUSE_CENTER.x * TILE + TILE / 2))
                    + Math.abs(g.y - (HOUSE_CENTER.y * TILE + TILE / 2));
         if (dist < TILE) {
@@ -535,6 +535,7 @@ class PacmanInstance implements GameInstance {
         // Pac dies.
         this.top = { kind: 'dying', remainingMs: DEATH_MS };
         this.services.audio.play('life-lost');
+        this.services.vibrate?.([60]);
         return;
       }
     }
