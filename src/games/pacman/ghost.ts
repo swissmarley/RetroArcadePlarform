@@ -111,3 +111,67 @@ export function makeGhost(name: GhostName): GhostState {
     dotCounter: 0,
   };
 }
+
+/**
+ * Advance a ghost by speedPxPerSec * dtMs.
+ *
+ * Movement model: ghost moves in a straight line; when it passes through a
+ * tile center it picks the next direction using pickGhostDir (chase/scatter)
+ * or random (frightened). Direction choice happens one tile ahead of an
+ * intersection — approximated here by re-evaluating on every tile-center crossing.
+ *
+ * Caller is responsible for:
+ *   - Setting `dir` to oppositeDir(dir) before calling when a scatter↔chase
+ *     transition fires (justReversed).
+ *   - Choosing the correct `target` per mode (scatter corner, chase target,
+ *     or HOUSE_CENTER when eaten).
+ *   - Choosing the correct speed (tunnel, frightened, normal, eaten).
+ */
+export function stepGhost(
+  g: GhostState,
+  speedPxPerSec: number,
+  dtMs: number,
+  target: TilePos,
+  rng: () => number,
+): GhostState {
+  let { x, y, dir, mode } = g;
+  const dist = (speedPxPerSec * dtMs) / 1000;
+
+  // Move along current dir.
+  const v = dirVec(dir);
+  x += v.x * dist;
+  y += v.y * dist;
+
+  // Tunnel wrap on row 14.
+  const ty = Math.floor(y / TILE);
+  if (ty === TUNNEL_ROW) {
+    if (x < -TILE / 2) x = MAZE_VIEW_W + TILE / 2;
+    else if (x > MAZE_VIEW_W + TILE / 2) x = -TILE / 2;
+  }
+
+  // Re-evaluate direction on tile-center crossing.
+  const cx = Math.floor(x / TILE) * TILE + TILE / 2;
+  const cy = Math.floor(y / TILE) * TILE + TILE / 2;
+  const onCenter = Math.abs(x - cx) < dist + 0.5 && Math.abs(y - cy) < dist + 0.5;
+
+  if (onCenter) {
+    const tile: TilePos = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
+    if (mode === 'frightened') {
+      const reverse = oppositeDir(dir);
+      const candidates: Dir[] = [];
+      for (const d of DIR_TIE_ORDER) {
+        if (d === reverse) continue;
+        const dv = dirVec(d);
+        if (isWalkableForGhost(tile.x + dv.x, tile.y + dv.y)) candidates.push(d);
+      }
+      if (candidates.length > 0) {
+        dir = candidates[Math.floor(rng() * candidates.length) % candidates.length]!;
+      }
+    } else {
+      dir = pickGhostDir(tile, dir, target);
+    }
+  }
+
+  const newTile: TilePos = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
+  return { ...g, x, y, tile: newTile, dir, mode };
+}

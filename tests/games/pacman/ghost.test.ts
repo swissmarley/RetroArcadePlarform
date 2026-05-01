@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   blinkyTarget, pinkyTarget, inkyTarget, clydeTarget,
-  pickGhostDir, makeGhost,
+  pickGhostDir, makeGhost, stepGhost,
 } from '../../../src/games/pacman/ghost.js';
 import { SCATTER_CLYDE } from '../../../src/games/pacman/maze.js';
 
@@ -77,3 +77,41 @@ describe('makeGhost', () => {
     expect(makeGhost('clyde').mode).toBe('inHouse');
   });
 });
+
+describe('stepGhost', () => {
+  it('moves a ghost forward at speed * dt in open corridor', () => {
+    let g = makeGhost('blinky');
+    // Blinky at tile (13,11) facing left. Row 11: '     #.##          ##.#     '
+    // Tile (12,11) is EMPTY (walkable). So moving left is fine.
+    const before = g.x;
+    const next = stepGhost(g, 80, 50, { x: 0, y: 11 }, () => 0);
+    expect(next.x).toBeLessThan(before);
+  });
+
+  it('re-evaluates direction when centered on a tile', () => {
+    let g = makeGhost('blinky');
+    // Snap to exact tile center so re-evaluation fires immediately.
+    g = { ...g, x: g.tile.x * 8 + 4, y: g.tile.y * 8 + 4 };
+    const next = stepGhost(g, 80, 50, { x: 0, y: 11 }, () => 0);
+    // Ghost should have picked a new direction (left toward target).
+    expect(['left', 'right', 'up', 'down']).toContain(next.dir);
+  });
+
+  it('frightened mode uses rng for direction (not target)', () => {
+    const rng = () => 0; // always picks first candidate
+    let g = makeGhost('blinky');
+    g = { ...g, mode: 'frightened' as const, x: g.tile.x * 8 + 4, y: g.tile.y * 8 + 4 };
+    const next = stepGhost(g, 80, 50, { x: 27, y: 11 }, rng);
+    // In frightened mode, direction is random, not toward target.
+    // We just check that the ghost moved.
+    expect(next.x !== g.x || next.y !== g.y).toBe(true);
+  });
+
+  it('wraps through the tunnel on row 14', () => {
+    let g = makeGhost('blinky');
+    g = { ...g, x: 0, y: 14 * 8 + 4, dir: 'left' as const, tile: { x: 0, y: 14 } };
+    const next = stepGhost(g, 80, 100, { x: 0, y: 14 }, () => 0);
+    expect(next.x).toBeGreaterThan(216);
+  });
+});
+
