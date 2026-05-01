@@ -18,6 +18,7 @@ import {
   type ActiveEffects,
 } from './powerups.js';
 import { drawScene, fitToCanvas, type Scene, type SpawnedPowerUp } from './render.js';
+import { makeAttract } from './attract.js';
 
 const LEVEL_FLASH_MS = 600;
 
@@ -210,6 +211,9 @@ const snake: GameModule = {
   meta: { id: 'snake', title: 'SNAKE', paletteHint: ['#ff2bd6', '#00f0ff', '#ffe600'] },
   mount(host, services) {
     return new SnakeInstance(host, services);
+  },
+  attract(canvas) {
+    return makeAttract(canvas);
   },
 };
 
