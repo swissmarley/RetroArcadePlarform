@@ -221,8 +221,6 @@ export function drawObstacle(
 
 // ─── House sprite ──────────────────────────────────────────────────────────
 
-const HOUSE_COLORS = ['#c0392b', '#2980b9', '#8e44ad', '#e67e22', '#1abc9c', '#f1c40f'];
-
 export function drawHouse(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -321,7 +319,7 @@ export function drawStreet(ctx: CanvasRenderingContext2D): void {
 
   // Center line dashes
   ctx.fillStyle = '#ffe600';
-  for (let sy = (120 + ((0) % 40)); sy < 480; sy += 40) {
+  for (let sy = 120; sy < 480; sy += 40) {
     ctx.fillRect(316, sy, 8, 20);
   }
 
