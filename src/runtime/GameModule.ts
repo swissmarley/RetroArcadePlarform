@@ -22,7 +22,11 @@ export type SfxName =
   | 'pac-chomp'
   | 'pac-eat-ghost'
   | 'pac-eat-fruit'
-  | 'pac-power';
+  | 'pac-power'
+  | 'paper-throw'
+  | 'paper-hit'
+  | 'paper-miss'
+  | 'bike-crash';
 
 export type AmbientName = 'floor-hum';
 

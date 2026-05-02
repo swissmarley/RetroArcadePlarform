@@ -23,6 +23,10 @@ const RECIPES: Record<SfxName, Recipe> = {
   'pac-eat-ghost':  { type: 'square',   freqStart: 220,  freqEnd: 1320, durationMs: 220, gainPeak: 0.28 },
   'pac-eat-fruit':  { type: 'square',   freqStart: 880,  freqEnd: 1760, durationMs: 180, gainPeak: 0.24 },
   'pac-power':      { type: 'sawtooth', freqStart: 110,  freqEnd: 880,  durationMs: 320, gainPeak: 0.30 },
+  'paper-throw':   { type: 'square',   freqStart: 440,  freqEnd: 660,  durationMs: 80,  gainPeak: 0.15 },
+  'paper-hit':     { type: 'square',   freqStart: 880,  freqEnd: 440,  durationMs: 60,  gainPeak: 0.18 },
+  'paper-miss':    { type: 'sawtooth', freqStart: 220,  freqEnd: 110,  durationMs: 100, gainPeak: 0.15 },
+  'bike-crash':    { type: 'sawtooth', freqStart: 330,  freqEnd: 55,   durationMs: 250, gainPeak: 0.30 },
 };
 
 export class ChiptuneAudio {
