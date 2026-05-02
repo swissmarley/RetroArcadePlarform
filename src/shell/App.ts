@@ -16,6 +16,8 @@ import pong from '../games/pong/index.js';
 import snake from '../games/snake/index.js';
 import invaders from '../games/invaders/index.js';
 import pacman from '../games/pacman/index.js';
+import donkeykong from '../games/donkeykong/index.js';
+import paperboy from '../games/paperboy/index.js';
 
 const SPECS: CabinetSpec[] = [
   { id: 'snake',     title: 'SNAKE',     locked: false },
@@ -25,9 +27,9 @@ const SPECS: CabinetSpec[] = [
   { id: 'invaders',  title: 'INVADERS',  locked: false },
   { id: 'pacman',      title: 'PACMAN',      locked: false },
   { id: 'frogger',     title: 'FROGGER',     locked: true },
-  { id: 'donkeykong',  title: 'DONKEY KONG', locked: true },
+  { id: 'donkeykong',  title: 'DONKEY KONG', locked: false },
   { id: 'mario',       title: 'MARIO',       locked: true },
-  { id: 'paperboy',    title: 'PAPERBOY',    locked: true },
+  { id: 'paperboy',    title: 'PAPERBOY',    locked: false },
 ];
 
 const GAMES: Record<string, GameModule> = {
@@ -37,6 +39,8 @@ const GAMES: Record<string, GameModule> = {
   snake,
   invaders,
   pacman,
+  donkeykong,
+  paperboy,
 };
 
 type Phase =
