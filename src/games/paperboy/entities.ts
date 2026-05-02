@@ -89,7 +89,7 @@ export interface PaperboyState {
   x: number;       // screen x
   y: number;       // screen y
   speed: number;   // current scroll speed multiplier (0 = stopped, 1 = base, 2 = fast)
-  steer: number;   // -1 (left), 0 (center), 1 (right)
+  steer: number;   // continuous steering: negative = left, positive = right, 0 = center
   papers: number;  // remaining papers in current bundle
   alive: boolean;
   deathTimer: number; // countdown during death animation
@@ -119,14 +119,14 @@ export interface StreetScroll {
 }
 
 // ─── Game state ─────────────────────────────────────────────────────────────
-export type TopPhase =
+export type GamePhase =
   | { kind: 'ready'; remainingMs: number }
   | { kind: 'playing' }
   | { kind: 'dying'; remainingMs: number }
   | { kind: 'over'; remainingMs: number };
 
 export interface GameState {
-  phase: TopPhase;
+  phase: GamePhase;
   score: number;
   highScore: number;
   lives: number;
