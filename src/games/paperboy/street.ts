@@ -12,7 +12,7 @@ const HOUSE_COLORS = ['#c0392b', '#2980b9', '#8e44ad', '#e67e22', '#1abc9c', '#f
 const SPAWN_AHEAD = 800; // px ahead of screen to spawn things in world space
 
 function pick<T>(arr: readonly T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(Math.random() * arr.length)]!;
 }
 
 export function createStreet(): StreetScroll {
