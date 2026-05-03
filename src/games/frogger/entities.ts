@@ -88,6 +88,7 @@ export interface Frog {
   onRiverObject: boolean;
   riverObjectIdx: number;
   dead: boolean;
+  escortingLady: boolean;
 }
 
 export type GamePhase =
@@ -185,6 +186,7 @@ export function createFrog(): Frog {
     onRiverObject: false,
     riverObjectIdx: -1,
     dead: false,
+    escortingLady: false,
   };
 }
 
