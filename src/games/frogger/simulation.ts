@@ -59,7 +59,7 @@ function tickPlaying(state: GameState, dtMs: number, input: { dx: number; dy: nu
 
   // Clamp frog to bounds
   state.frog.x = Math.max(16, Math.min(CANVAS_W - 16, state.frog.x));
-  state.frog.y = Math.max(HOME_BAY_Y + HOME_BAY_H, Math.min(CANVAS_H - 8, state.frog.y));
+  state.frog.y = Math.max(HOME_BAY_Y, Math.min(CANVAS_H - 8, state.frog.y));
 
   // Move vehicles
   for (const v of state.vehicles) {
