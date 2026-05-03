@@ -18,6 +18,8 @@ import invaders from '../games/invaders/index.js';
 import pacman from '../games/pacman/index.js';
 import donkeykong from '../games/donkeykong/index.js';
 import paperboy from '../games/paperboy/index.js';
+import frogger from '../games/frogger/index.js';
+import mario from '../games/mario/index.js';
 
 const SPECS: CabinetSpec[] = [
   { id: 'snake',     title: 'SNAKE',     locked: false },
@@ -26,9 +28,9 @@ const SPECS: CabinetSpec[] = [
   { id: 'tetris',    title: 'TETRIS',    locked: false },
   { id: 'invaders',  title: 'INVADERS',  locked: false },
   { id: 'pacman',      title: 'PACMAN',      locked: false },
-  { id: 'frogger',     title: 'FROGGER',     locked: true },
+  { id: 'frogger',     title: 'FROGGER',     locked: false },
   { id: 'donkeykong',  title: 'DONKEY KONG', locked: false },
-  { id: 'mario',       title: 'MARIO',       locked: true },
+  { id: 'mario',       title: 'SUPER MARIO', locked: false },
   { id: 'paperboy',    title: 'PAPERBOY',    locked: false },
 ];
 
@@ -41,6 +43,8 @@ const GAMES: Record<string, GameModule> = {
   pacman,
   donkeykong,
   paperboy,
+  frogger,
+  mario,
 };
 
 type Phase =

@@ -151,6 +151,104 @@ export const THUMBNAILS: Record<string, ThumbnailDrawer> = {
     ctx.fillStyle = '#cc0000';
     ctx.fillRect(w * 0.44, h * 0.64, 8, 5);
   },
+  frogger: (ctx, w, h) => {
+    ctx.fillStyle = '#0D1B0D';
+    ctx.fillRect(0, 0, w, h);
+    // River
+    ctx.fillStyle = '#1565C0';
+    ctx.fillRect(0, h * 0.08, w, h * 0.35);
+    // Logs
+    ctx.fillStyle = '#5D4037';
+    ctx.fillRect(w * 0.15, h * 0.16, w * 0.3, h * 0.04);
+    ctx.fillRect(w * 0.50, h * 0.24, w * 0.25, h * 0.04);
+    // Turtle
+    ctx.fillStyle = '#4CAF50';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.72, h * 0.34, w * 0.06, h * 0.03, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Middle grass
+    ctx.fillStyle = '#1a5c1a';
+    ctx.fillRect(0, h * 0.43, w, h * 0.06);
+    // Road
+    ctx.fillStyle = '#424242';
+    ctx.fillRect(0, h * 0.49, w, h * 0.27);
+    // Cars
+    ctx.fillStyle = '#E53935';
+    ctx.fillRect(w * 0.1, h * 0.52, w * 0.12, h * 0.04);
+    ctx.fillStyle = '#1565C0';
+    ctx.fillRect(w * 0.6, h * 0.60, w * 0.13, h * 0.04);
+    ctx.fillStyle = '#FF8F00';
+    ctx.fillRect(w * 0.3, h * 0.68, w * 0.20, h * 0.05);
+    // Start grass
+    ctx.fillStyle = '#1a5c1a';
+    ctx.fillRect(0, h * 0.76, w, h * 0.24);
+    // Frog
+    ctx.fillStyle = '#4CAF50';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.82, w * 0.06, h * 0.04, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(w * 0.48, h * 0.79, w * 0.018, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(w * 0.52, h * 0.79, w * 0.018, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(w * 0.48, h * 0.788, w * 0.008, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(w * 0.52, h * 0.788, w * 0.008, 0, Math.PI * 2);
+    ctx.fill();
+    // Home bays at top
+    ctx.fillStyle = '#4CAF50';
+    for (let i = 0; i < 5; i++) {
+      const bx = w * 0.08 + i * w * 0.17;
+      ctx.fillRect(bx, h * 0.01, w * 0.12, h * 0.05);
+    }
+  },
+  mario: (ctx, w, h) => {
+    ctx.fillStyle = '#5c94fc';
+    ctx.fillRect(0, 0, w, h);
+    // Ground
+    ctx.fillStyle = '#c84c0c';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, h * 0.72, w, 1);
+    // Cloud
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(w * 0.15, h * 0.12, w * 0.2, h * 0.08);
+    ctx.fillRect(w * 0.2, h * 0.08, w * 0.1, h * 0.12);
+    // Hill
+    ctx.fillStyle = '#6dba4a';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.6, h * 0.65);
+    ctx.quadraticCurveTo(w * 0.75, h * 0.4, w * 0.95, h * 0.65);
+    ctx.fill();
+    // Brick block
+    ctx.fillStyle = '#c84c30';
+    ctx.fillRect(w * 0.28, h * 0.4, w * 0.08, h * 0.06);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(w * 0.28, h * 0.4, w * 0.08, h * 0.06);
+    // Question block
+    ctx.fillStyle = '#e8a010';
+    ctx.fillRect(w * 0.5, h * 0.4, w * 0.06, h * 0.06);
+    ctx.strokeRect(w * 0.5, h * 0.4, w * 0.06, h * 0.06);
+    // Mario figure (small red/blue)
+    ctx.fillStyle = '#d82800';
+    ctx.fillRect(w * 0.25, h * 0.62, w * 0.08, h * 0.08);
+    ctx.fillStyle = '#0000a8';
+    ctx.fillRect(w * 0.27, h * 0.68, w * 0.05, h * 0.04);
+    // Goomba
+    ctx.fillStyle = '#884400';
+    ctx.fillRect(w * 0.55, h * 0.64, w * 0.06, h * 0.06);
+    // Pipe
+    ctx.fillStyle = '#30b830';
+    ctx.fillRect(w * 0.75, h * 0.58, w * 0.08, h * 0.14);
+    ctx.fillRect(w * 0.73, h * 0.54, w * 0.12, h * 0.06);
+  },
 };
 
 export function drawThumbnail(ctx: CanvasRenderingContext2D, gameId: string, w: number, h: number): void {
