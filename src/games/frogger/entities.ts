@@ -115,6 +115,7 @@ export interface GameState {
   flyActive: boolean;
   difficulty: number;
   sfxQueue: string | null;
+  hopCooldownMs: number;
 }
 
 // ─── Lane Helpers ────────────────────────────────────────────────────────────
@@ -287,5 +288,6 @@ export function createInitialState(highScore: number): GameState {
     flyActive: false,
     difficulty: 0,
     sfxQueue: null,
+    hopCooldownMs: 0,
   };
 }

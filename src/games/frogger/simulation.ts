@@ -48,15 +48,14 @@ function tickPlaying(state: GameState, dtMs: number, input: { dx: number; dy: nu
     return;
   }
 
-  // Frog hop input
-  if (input.wantHop && !state.frog.hopping) {
+  // Frog hop input with cooldown (prevents multi-hop from consecutive pressed frames)
+  state.hopCooldownMs = Math.max(0, state.hopCooldownMs - dtMs);
+  if (input.wantHop && state.hopCooldownMs <= 0 && !state.frog.dead) {
     startHop(state.frog, input.dx, input.dy);
+    state.hopCooldownMs = 150;
   }
 
-  // Animate hop
-  if (state.frog.hopping) {
-    state.frog.hopping = false;
-  }
+  state.frog.hopping = false;
 
   // Clamp frog to bounds
   state.frog.x = Math.max(16, Math.min(CANVAS_W - 16, state.frog.x));
