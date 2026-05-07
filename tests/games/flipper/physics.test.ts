@@ -63,6 +63,9 @@ describe('reflect', () => {
 
 import { stepBalls } from '../../../src/games/flipper/physics.js';
 import type { Ball } from '../../../src/games/flipper/entities.js';
+import { stepBallsWithFixtures } from '../../../src/games/flipper/simulation.js';
+import { buildFixtures, buildFlippers } from '../../../src/games/flipper/table.js';
+import { POP_KICK_MAX } from '../../../src/games/flipper/entities.js';
 
 describe('stepBalls', () => {
   it('lets a free-falling ball accelerate under gravity', () => {
@@ -87,5 +90,36 @@ describe('stepBalls', () => {
     const floor = [{ a: { x: 0, y: 100 }, b: { x: 200, y: 100 }, restitution: 0.7 }];
     stepBalls(balls, 1 / 60, floor, []);
     expect(balls[0]!.pos.y).toBeLessThan(100);
+  });
+});
+
+describe('stepBallsWithFixtures', () => {
+  it('a slow ball touching a pop bumper gets a kick close to POP_KICK_MAX', () => {
+    const fixtures = buildFixtures();
+    const flippers = buildFlippers();
+    const bumper = fixtures.popBumpers[0]!;
+    const balls: Ball[] = [{
+      pos: { x: bumper.pos.x - bumper.radius - 8, y: bumper.pos.y },
+      vel: { x: 50, y: 0 },
+      radius: 7, alive: true,
+    }];
+    const events: any[] = [];
+    stepBallsWithFixtures(balls, 1 / 60, fixtures, flippers, events);
+    expect(events.find(e => e.type === 'bumper-hit')).toBeTruthy();
+    const speed = Math.hypot(balls[0]!.vel.x, balls[0]!.vel.y);
+    expect(speed).toBeGreaterThan(POP_KICK_MAX * 0.5);
+  });
+
+  it('drop target gets knocked down and emits an event', () => {
+    const fixtures = buildFixtures();
+    const flippers = buildFlippers();
+    const t = fixtures.dropTargets[1]!;
+    const midX = (t.a.x + t.b.x) / 2;
+    // Ball must reach the target in dt=1/60s; need vel ~ (target-start) * 60 = ~600 px/s minimum.
+    const balls: Ball[] = [{ pos: { x: midX, y: t.a.y - 10 }, vel: { x: 0, y: 1500 }, radius: 7, alive: true }];
+    const events: any[] = [];
+    stepBallsWithFixtures(balls, 1 / 60, fixtures, flippers, events);
+    expect(t.down).toBe(true);
+    expect(events.find(e => e.type === 'drop-target-hit' && e.id === t.id)).toBeTruthy();
   });
 });
