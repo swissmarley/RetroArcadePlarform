@@ -51,20 +51,119 @@ export const TILT_TILT = 600;
 export const BALLS_PER_GAME = 3;
 export const BONUS_BASE = 1000;
 
+export type Vec2 = { x: number; y: number };
+
+export type LightState = 'off' | 'on' | 'flash';
+
+export interface Ball {
+  pos: Vec2;
+  vel: Vec2;
+  radius: number;
+  alive: boolean;
+}
+
+export interface Flipper {
+  pivot: Vec2;
+  side: 'left' | 'right';
+  angleRad: number;
+  angVel: number;
+  restAngleRad: number;
+  activeAngleRad: number;
+  held: boolean;
+}
+
+export interface PopBumper { id: number; pos: Vec2; radius: number; lit: LightState; flashUntilMs: number; }
+export interface Slingshot { id: number; a: Vec2; b: Vec2; normal: Vec2; lit: LightState; flashUntilMs: number; }
+export interface DropTarget { id: number; a: Vec2; b: Vec2; down: boolean; downUntilNeverReset?: boolean; }
+export interface Spinner { id: number; pivot: Vec2; halfLen: number; angleRad: number; angVel: number; }
+export interface RolloverLane { id: number; letter: 'B' | 'O' | 'N' | 'U' | 'S'; trigger: { a: Vec2; b: Vec2 }; lit: LightState; }
+export interface InlaneTrigger { side: 'left' | 'right'; trigger: { a: Vec2; b: Vec2 }; }
+export interface OrbitTrigger { trigger: { a: Vec2; b: Vec2 }; }
+export interface SaucerHole { pos: Vec2; radius: number; capturing: boolean; captureUntilMs: number; }
+
+export interface Fixtures {
+  staticSegments: { a: Vec2; b: Vec2; restitution: number }[];
+  popBumpers: PopBumper[];
+  slingshots: Slingshot[];
+  dropTargets: DropTarget[];
+  spinner: Spinner;
+  rolloverLanes: RolloverLane[];
+  inlanes: InlaneTrigger[];
+  orbit: OrbitTrigger;
+  saucer: SaucerHole;
+}
+
+export interface PlungerState {
+  charging: boolean;
+  charge: number;
+  ceiling: number;
+}
+
+export interface NudgeState {
+  history: { tMs: number; magnitude: number }[];
+  shakeOffset: Vec2;
+  warnUntilMs: number;
+  tilted: boolean;
+}
+
+export interface BonusState {
+  letters: number;
+  bankClears: number;
+  countingDown: boolean;
+  remaining: number;
+}
+
+export interface MultiballState {
+  locks: number;
+  orbitsToNextLock: number;
+  active: boolean;
+  jackpotLit: boolean;
+}
+
+export type GamePhase =
+  | { kind: 'ready'; remainingMs: number }
+  | { kind: 'inPlay' }
+  | { kind: 'bonusCount'; remainingMs: number }
+  | { kind: 'gameOver'; remainingMs: number };
+
 export interface GameState {
   score: number;
   highScore: number;
   ball: number;
   multiplier: 1 | 2 | 3 | 5;
-  phase: { kind: 'idle' } | { kind: 'gameOver'; remainingMs: number };
+  balls: Ball[];
+  flippers: { left: Flipper; right: Flipper };
+  fixtures: Fixtures;
+  plunger: PlungerState;
+  nudge: NudgeState;
+  bonus: BonusState;
+  multiball: MultiballState;
+  phase: GamePhase;
+  tMs: number;
+  rngSeed: number;
+  sfxQueue: import('../../runtime/GameModule.js').SfxName[];
 }
 
+import { buildFixtures, buildFlippers } from './table.js';
+
 export function createInitialState(highScore: number): GameState {
+  const fixtures = buildFixtures();
+  const flippers = buildFlippers();
   return {
     score: 0,
     highScore,
     ball: 1,
     multiplier: 1,
-    phase: { kind: 'idle' },
+    balls: [],
+    flippers,
+    fixtures,
+    plunger: { charging: false, charge: 0, ceiling: 0.95 },
+    nudge: { history: [], shakeOffset: { x: 0, y: 0 }, warnUntilMs: 0, tilted: false },
+    bonus: { letters: 0, bankClears: 0, countingDown: false, remaining: 0 },
+    multiball: { locks: 0, orbitsToNextLock: 3, active: false, jackpotLit: false },
+    phase: { kind: 'ready', remainingMs: 1500 },
+    tMs: 0,
+    rngSeed: 1,
+    sfxQueue: [],
   };
 }
