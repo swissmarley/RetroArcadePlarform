@@ -1,6 +1,7 @@
 import type {
   GameModule, GameInstance, GameHost, Services, InputFrame,
 } from '../../runtime/GameModule.js';
+import { makeAttract } from './attract.js';
 import {
   CANVAS_W, BALL_R, PF_W, PF_H,
   BALLS_PER_GAME,
@@ -190,6 +191,7 @@ const flipper: GameModule = {
     paletteHint: ['#0A0014', '#FF2A6D', '#05D9E8', '#FFE66D'],
   },
   mount(host, services) { return new FlipperInstance(host, services); },
+  attract(canvas) { return makeAttract(canvas); },
 };
 
 export default flipper;
