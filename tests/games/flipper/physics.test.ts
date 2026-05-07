@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sweptCircleSegment } from '../../../src/games/flipper/physics.js';
+import { sweptCircleSegment, sweptCircleCircle, reflect } from '../../../src/games/flipper/physics.js';
 
 describe('sweptCircleSegment', () => {
   it('returns null when there is no collision', () => {
@@ -30,5 +30,33 @@ describe('sweptCircleSegment', () => {
     );
     expect(hit).not.toBeNull();
     expect(hit!.toi).toBeGreaterThan(0);
+  });
+});
+
+describe('sweptCircleCircle', () => {
+  it('returns null when paths do not intersect', () => {
+    const hit = sweptCircleCircle({ x: 0, y: 0 }, { x: 10, y: 0 }, 1, { x: 5, y: 10 }, 1);
+    expect(hit).toBeNull();
+  });
+
+  it('detects head-on circle collision', () => {
+    const hit = sweptCircleCircle({ x: 0, y: 0 }, { x: 10, y: 0 }, 1, { x: 5, y: 0 }, 1);
+    expect(hit).not.toBeNull();
+    expect(hit!.toi).toBeCloseTo(0.3, 1);
+    expect(hit!.normal.x).toBeLessThan(-0.99);
+  });
+});
+
+describe('reflect', () => {
+  it('flips the normal component and preserves tangential', () => {
+    const out = reflect({ x: 1, y: -1 }, { x: 0, y: 1 }, 1);
+    expect(out.x).toBeCloseTo(1);
+    expect(out.y).toBeCloseTo(1);
+  });
+
+  it('applies restitution to normal component only', () => {
+    const out = reflect({ x: 1, y: -2 }, { x: 0, y: 1 }, 0.5);
+    expect(out.x).toBeCloseTo(1);
+    expect(out.y).toBeCloseTo(1);
   });
 });
