@@ -27,19 +27,19 @@ const RECIPES: Record<SfxName, Recipe> = {
   'paper-hit':     { type: 'square',   freqStart: 880,  freqEnd: 440,  durationMs: 60,  gainPeak: 0.18 },
   'paper-miss':    { type: 'sawtooth', freqStart: 220,  freqEnd: 110,  durationMs: 100, gainPeak: 0.15 },
   'bike-crash':      { type: 'sawtooth', freqStart: 330,  freqEnd: 55,   durationMs: 250, gainPeak: 0.30 },
-  // Pinball SFX (real synthesis added in Task 15)
-  'flipper':         { type: 'square',   freqStart: 220,  freqEnd: 440,  durationMs: 60,  gainPeak: 0.18 },
-  'bumper':          { type: 'square',   freqStart: 880,  freqEnd: 1320, durationMs: 80,  gainPeak: 0.22 },
-  'slingshot':       { type: 'square',   freqStart: 660,  freqEnd: 990,  durationMs: 70,  gainPeak: 0.20 },
-  'drop-target':     { type: 'square',   freqStart: 440,  freqEnd: 220,  durationMs: 90,  gainPeak: 0.18 },
-  'spinner':         { type: 'square',   freqStart: 660,  freqEnd: 660,  durationMs: 40,  gainPeak: 0.12 },
-  'lock-saucer':     { type: 'square',   freqStart: 440,  freqEnd: 880,  durationMs: 200, gainPeak: 0.24 },
-  'multiball-start': { type: 'square',   freqStart: 440,  freqEnd: 1760, durationMs: 400, gainPeak: 0.30 },
-  'jackpot':         { type: 'square',   freqStart: 880,  freqEnd: 1760, durationMs: 500, gainPeak: 0.30 },
-  'tilt-warning':    { type: 'sawtooth', freqStart: 330,  freqEnd: 330,  durationMs: 120, gainPeak: 0.20 },
-  'tilt':            { type: 'sawtooth', freqStart: 220,  freqEnd: 110,  durationMs: 400, gainPeak: 0.28 },
-  'plunger-release': { type: 'square',   freqStart: 110,  freqEnd: 880,  durationMs: 150, gainPeak: 0.22 },
-  'bonus-count':     { type: 'square',   freqStart: 660,  freqEnd: 880,  durationMs: 60,  gainPeak: 0.16 },
+  // Pinball SFX
+  'flipper':         { type: 'square',   freqStart: 180,  freqEnd: 180,  durationMs: 30,  gainPeak: 0.22 },
+  'bumper':          { type: 'square',   freqStart: 800,  freqEnd: 800,  durationMs: 40,  gainPeak: 0.25 },
+  'slingshot':       { type: 'square',   freqStart: 1200, freqEnd: 1200, durationMs: 25,  gainPeak: 0.22 },
+  'drop-target':     { type: 'square',   freqStart: 600,  freqEnd: 600,  durationMs: 60,  gainPeak: 0.20 },
+  'spinner':         { type: 'square',   freqStart: 2200, freqEnd: 2200, durationMs: 12,  gainPeak: 0.14 },
+  'lock-saucer':     { type: 'square',   freqStart: 400,  freqEnd: 800,  durationMs: 200, gainPeak: 0.24 },
+  'multiball-start': { type: 'square',   freqStart: 440,  freqEnd: 880,  durationMs: 240, gainPeak: 0.30 },
+  'jackpot':         { type: 'square',   freqStart: 880,  freqEnd: 1100, durationMs: 240, gainPeak: 0.30 },
+  'tilt-warning':    { type: 'square',   freqStart: 220,  freqEnd: 220,  durationMs: 100, gainPeak: 0.20 },
+  'tilt':            { type: 'sawtooth', freqStart: 330,  freqEnd: 80,   durationMs: 400, gainPeak: 0.28 },
+  'plunger-release': { type: 'square',   freqStart: 80,   freqEnd: 220,  durationMs: 220, gainPeak: 0.22 },
+  'bonus-count':     { type: 'square',   freqStart: 660,  freqEnd: 660,  durationMs: 25,  gainPeak: 0.16 },
 };
 
 export class ChiptuneAudio {
