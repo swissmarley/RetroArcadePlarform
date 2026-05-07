@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyNudge, tickTilt, plungerCharge, plungerRelease } from '../../../src/games/flipper/rules.js';
 import { createInitialState } from '../../../src/games/flipper/entities.js';
-import { processFixtureEvents, processTriggerEvents } from '../../../src/games/flipper/rules.js';
+import { processFixtureEvents, processTriggerEvents, startBonusCount, tickBonusCount, awardSkillShot } from '../../../src/games/flipper/rules.js';
 import type { FixtureEvent, TriggerEvent } from '../../../src/games/flipper/simulation.js';
 
 describe('plunger', () => {
@@ -114,5 +114,41 @@ describe('processTriggerEvents — lights, locks, multiball', () => {
     processTriggerEvents(s, [{ type: 'saucer-lock', ballIndex: 0 }]);
     expect(s.multiball.active).toBe(true);
     expect(s.balls.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('end-of-ball bonus', () => {
+  it('startBonusCount sets remaining = (letters + bankClears) × multiplier × 1000', () => {
+    const s = createInitialState(0);
+    s.bonus.letters = 3;
+    s.bonus.bankClears = 2;
+    s.multiplier = 2;
+    startBonusCount(s);
+    expect(s.bonus.countingDown).toBe(true);
+    expect(s.bonus.remaining).toBe((3 + 2) * 2 * 1000);
+  });
+
+  it('tickBonusCount drains remaining into score and stops at 0', () => {
+    const s = createInitialState(0);
+    s.bonus.letters = 1;
+    s.bonus.bankClears = 1;
+    s.multiplier = 1;
+    startBonusCount(s);
+    while (s.bonus.countingDown) tickBonusCount(s, 100);
+    expect(s.score).toBe(2000);
+    expect(s.bonus.remaining).toBe(0);
+  });
+});
+
+describe('skill shot', () => {
+  it('awards 5000 only on first ball', () => {
+    const s = createInitialState(0);
+    s.ball = 1;
+    awardSkillShot(s);
+    expect(s.score).toBe(5000);
+    s.score = 0;
+    s.ball = 2;
+    awardSkillShot(s);
+    expect(s.score).toBe(0);
   });
 });

@@ -172,3 +172,31 @@ export function tickSaucer(s: GameState, _dtMs: number): void {
     }
   }
 }
+
+export function startBonusCount(s: GameState): void {
+  const total = (s.bonus.letters + s.bonus.bankClears) * s.multiplier * BONUS_BASE;
+  s.bonus.remaining = total;
+  s.bonus.countingDown = total > 0;
+  s.phase = { kind: 'bonusCount', remainingMs: 2000 };
+}
+
+export function tickBonusCount(s: GameState, dtMs: number): void {
+  if (!s.bonus.countingDown) return;
+  const totalAtStart =
+    (s.bonus.letters + s.bonus.bankClears) * s.multiplier * BONUS_BASE;
+  const drainPerMs = totalAtStart / 2000;
+  const tickPts = Math.min(s.bonus.remaining, Math.max(BONUS_BASE / 2, drainPerMs * dtMs));
+  s.bonus.remaining -= tickPts;
+  s.score += Math.round(tickPts);
+  s.sfxQueue.push('bonus-count');
+  if (s.bonus.remaining <= 0) {
+    s.bonus.remaining = 0;
+    s.bonus.countingDown = false;
+  }
+}
+
+export function awardSkillShot(s: GameState): void {
+  if (s.ball !== 1) return;
+  s.score += 5000;
+  s.sfxQueue.push('jackpot');
+}
