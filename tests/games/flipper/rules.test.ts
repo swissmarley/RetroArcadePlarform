@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyNudge, tickTilt, plungerCharge, plungerRelease } from '../../../src/games/flipper/rules.js';
 import { createInitialState } from '../../../src/games/flipper/entities.js';
-import { processFixtureEvents } from '../../../src/games/flipper/rules.js';
-import type { FixtureEvent } from '../../../src/games/flipper/simulation.js';
+import { processFixtureEvents, processTriggerEvents } from '../../../src/games/flipper/rules.js';
+import type { FixtureEvent, TriggerEvent } from '../../../src/games/flipper/simulation.js';
 
 describe('plunger', () => {
   it('charges over time and clamps at the per-game ceiling', () => {
@@ -80,5 +80,39 @@ describe('processFixtureEvents — scoring & multiplier', () => {
       ]);
     }
     expect(s.multiplier).toBe(5);
+  });
+});
+
+describe('processTriggerEvents — lights, locks, multiball', () => {
+  it('rollover lit advances BONUS letters and gives points', () => {
+    const s = createInitialState(0);
+    const ev: TriggerEvent[] = [{ type: 'rollover', laneId: 0 }];
+    processTriggerEvents(s, ev);
+    expect(s.bonus.letters).toBe(1);
+    expect(s.score).toBe(500);
+    expect(s.fixtures.rolloverLanes[0]!.lit).toBe('on');
+  });
+
+  it('orbit decrements orbits-to-next-lock and lights LOCK at 0', () => {
+    const s = createInitialState(0);
+    s.multiball.orbitsToNextLock = 1;
+    processTriggerEvents(s, [{ type: 'orbit' }]);
+    expect(s.multiball.orbitsToNextLock).toBe(0);
+    expect(s.fixtures.saucer.capturing).toBe(true);
+  });
+
+  it('saucer-lock with one lock primed adds a lock; second lock starts multiball', () => {
+    const s = createInitialState(0);
+    s.fixtures.saucer.capturing = true;
+    s.balls = [{ pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, radius: 7, alive: true }];
+    processTriggerEvents(s, [{ type: 'saucer-lock', ballIndex: 0 }]);
+    expect(s.multiball.locks).toBe(1);
+    expect(s.multiball.active).toBe(false);
+    expect(s.multiball.orbitsToNextLock).toBe(2);
+
+    s.fixtures.saucer.capturing = true;
+    processTriggerEvents(s, [{ type: 'saucer-lock', ballIndex: 0 }]);
+    expect(s.multiball.active).toBe(true);
+    expect(s.balls.length).toBeGreaterThanOrEqual(2);
   });
 });

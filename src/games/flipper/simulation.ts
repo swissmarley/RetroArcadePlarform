@@ -9,6 +9,63 @@ import {
 } from './physics.js';
 import { sweepBallVsFlipper, applyFlipperContact } from './flippers.js';
 
+export type TriggerEvent =
+  | { type: 'rollover'; laneId: number }
+  | { type: 'inlane'; side: 'left' | 'right' }
+  | { type: 'orbit' }
+  | { type: 'saucer-lock'; ballIndex: number }
+  | { type: 'spinner-tick' };
+
+export function segmentsIntersect(p1: Vec2, p2: Vec2, q1: Vec2, q2: Vec2): boolean {
+  const d1 = v2.cross(v2.sub(p2, p1), v2.sub(q1, p1));
+  const d2 = v2.cross(v2.sub(p2, p1), v2.sub(q2, p1));
+  const d3 = v2.cross(v2.sub(q2, q1), v2.sub(p1, q1));
+  const d4 = v2.cross(v2.sub(q2, q1), v2.sub(p2, q1));
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0))
+      && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+export function detectTriggers(
+  prevPositions: Vec2[],
+  fixtures: Fixtures,
+  balls: Ball[],
+): TriggerEvent[] {
+  const out: TriggerEvent[] = [];
+  for (let i = 0; i < balls.length; i++) {
+    const b = balls[i]!;
+    if (!b.alive) continue;
+    const p1 = prevPositions[i]!;
+    const p2 = b.pos;
+    for (const lane of fixtures.rolloverLanes) {
+      if (segmentsIntersect(p1, p2, lane.trigger.a, lane.trigger.b)) {
+        out.push({ type: 'rollover', laneId: lane.id });
+      }
+    }
+    for (const il of fixtures.inlanes) {
+      if (segmentsIntersect(p1, p2, il.trigger.a, il.trigger.b)) {
+        out.push({ type: 'inlane', side: il.side });
+      }
+    }
+    if (segmentsIntersect(p1, p2, fixtures.orbit.trigger.a, fixtures.orbit.trigger.b)) {
+      out.push({ type: 'orbit' });
+    }
+    if (fixtures.saucer.capturing) {
+      const dx = b.pos.x - fixtures.saucer.pos.x;
+      const dy = b.pos.y - fixtures.saucer.pos.y;
+      if (dx * dx + dy * dy <= (fixtures.saucer.radius + b.radius) ** 2) {
+        out.push({ type: 'saucer-lock', ballIndex: i });
+      }
+    }
+    const sp = fixtures.spinner;
+    const spBoxA: Vec2 = { x: sp.pivot.x, y: sp.pivot.y - sp.halfLen };
+    const spBoxB: Vec2 = { x: sp.pivot.x, y: sp.pivot.y + sp.halfLen };
+    if (segmentsIntersect(p1, p2, spBoxA, spBoxB)) {
+      out.push({ type: 'spinner-tick' });
+    }
+  }
+  return out;
+}
+
 export type FixtureEvent =
   | { type: 'bumper-hit'; id: number; point: Vec2 }
   | { type: 'slingshot-hit'; id: number; point: Vec2 }

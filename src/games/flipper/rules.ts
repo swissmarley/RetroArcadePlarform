@@ -4,7 +4,7 @@ import {
   BONUS_BASE, BALL_R, PF_W,
   type GameState,
 } from './entities.js';
-import type { FixtureEvent } from './simulation.js';
+import type { FixtureEvent, TriggerEvent } from './simulation.js';
 
 export function plungerCharge(s: GameState, dtMs: number): void {
   if (!s.plunger.charging) return;
@@ -95,4 +95,80 @@ function nextMultiplier(m: 1 | 2 | 3 | 5): 1 | 2 | 3 | 5 {
   if (m === 1) return 2;
   if (m === 2) return 3;
   return 5;
+}
+
+export function processTriggerEvents(s: GameState, events: TriggerEvent[]): void {
+  if (s.nudge.tilted) return;
+  for (const ev of events) {
+    switch (ev.type) {
+      case 'rollover': {
+        const lane = s.fixtures.rolloverLanes.find(l => l.id === ev.laneId);
+        if (!lane) break;
+        if (lane.lit !== 'on') {
+          lane.lit = 'on';
+          s.bonus.letters = Math.min(5, s.bonus.letters + 1);
+        }
+        s.score += 500;
+        break;
+      }
+      case 'inlane':
+        s.score += 1000;
+        for (const lane of s.fixtures.rolloverLanes) {
+          if (lane.lit === 'off') {
+            lane.lit = 'on';
+            s.bonus.letters = Math.min(5, s.bonus.letters + 1);
+            break;
+          }
+        }
+        break;
+      case 'orbit':
+        s.score += 2000;
+        s.multiball.orbitsToNextLock = Math.max(0, s.multiball.orbitsToNextLock - 1);
+        if (s.multiball.orbitsToNextLock === 0) {
+          s.fixtures.saucer.capturing = true;
+        }
+        break;
+      case 'saucer-lock': {
+        s.score += 1000;
+        s.sfxQueue.push('lock-saucer');
+        const ball = s.balls[ev.ballIndex];
+        if (!ball) break;
+        s.fixtures.saucer.capturing = false;
+        s.fixtures.saucer.captureUntilMs = s.tMs + 1000;
+        ball.pos = { ...s.fixtures.saucer.pos };
+        ball.vel = { x: 0, y: 0 };
+        s.multiball.locks++;
+        if (s.multiball.locks >= 2) {
+          s.multiball.active = true;
+          s.multiball.jackpotLit = true;
+          s.sfxQueue.push('multiball-start');
+          for (let i = 0; i < 2; i++) {
+            s.balls.push({
+              pos: { x: PF_W * 0.5 + (i === 0 ? -20 : 20), y: 100 },
+              vel: { x: i === 0 ? -120 : 120, y: 100 },
+              radius: BALL_R, alive: true,
+            });
+          }
+          s.multiball.locks = 0;
+        } else {
+          s.multiball.orbitsToNextLock = 2;
+        }
+        break;
+      }
+      case 'spinner-tick':
+        s.score += 100;
+        break;
+    }
+  }
+}
+
+export function tickSaucer(s: GameState, _dtMs: number): void {
+  const sa = s.fixtures.saucer;
+  if (sa.captureUntilMs > 0 && s.tMs >= sa.captureUntilMs) {
+    sa.captureUntilMs = 0;
+    const parked = s.balls.find(b => b.alive && Math.hypot(b.pos.x - sa.pos.x, b.pos.y - sa.pos.y) < sa.radius + 1);
+    if (parked && !s.multiball.active) {
+      parked.vel = { x: -300, y: 200 };
+    }
+  }
 }
