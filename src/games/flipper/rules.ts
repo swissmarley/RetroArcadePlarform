@@ -1,8 +1,10 @@
 import {
   PLUNGER_CHARGE_MS, PLUNGER_VMAX,
   TILT_WINDOW_MS, TILT_WARN, TILT_TILT,
+  BONUS_BASE, BALL_R, PF_W,
   type GameState,
 } from './entities.js';
+import type { FixtureEvent } from './simulation.js';
 
 export function plungerCharge(s: GameState, dtMs: number): void {
   if (!s.plunger.charging) return;
@@ -47,4 +49,50 @@ export function tickTilt(s: GameState, _dtMs: number): void {
     s.nudge.shakeOffset = { x: 0, y: 0 };
   }
   void _dtMs;
+}
+
+export function processFixtureEvents(s: GameState, events: FixtureEvent[]): void {
+  if (s.nudge.tilted) {
+    return;
+  }
+
+  for (const ev of events) {
+    switch (ev.type) {
+      case 'bumper-hit':
+        s.score += 100;
+        s.sfxQueue.push('bumper');
+        break;
+      case 'slingshot-hit':
+        s.score += 10;
+        s.sfxQueue.push('slingshot');
+        break;
+      case 'drop-target-hit': {
+        s.score += 500;
+        s.sfxQueue.push('drop-target');
+        // Mark this target down (simulation already does this, but defensive)
+        const tgt = s.fixtures.dropTargets.find(d => d.id === ev.id);
+        if (tgt) tgt.down = true;
+        const allDown = s.fixtures.dropTargets.every(t => t.down);
+        if (allDown) {
+          s.score += s.multiball.active ? 25000 : 5000;
+          s.bonus.bankClears++;
+          s.multiplier = nextMultiplier(s.multiplier);
+          for (const t of s.fixtures.dropTargets) t.down = false;
+          s.sfxQueue.push(s.multiball.active ? 'jackpot' : 'drop-target');
+        }
+        break;
+      }
+      case 'flipper-hit':
+        s.sfxQueue.push('flipper');
+        break;
+      case 'wall-hit':
+        break;
+    }
+  }
+}
+
+function nextMultiplier(m: 1 | 2 | 3 | 5): 1 | 2 | 3 | 5 {
+  if (m === 1) return 2;
+  if (m === 2) return 3;
+  return 5;
 }

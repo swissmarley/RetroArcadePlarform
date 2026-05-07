@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyNudge, tickTilt, plungerCharge, plungerRelease } from '../../../src/games/flipper/rules.js';
 import { createInitialState } from '../../../src/games/flipper/entities.js';
+import { processFixtureEvents } from '../../../src/games/flipper/rules.js';
+import type { FixtureEvent } from '../../../src/games/flipper/simulation.js';
 
 describe('plunger', () => {
   it('charges over time and clamps at the per-game ceiling', () => {
@@ -43,5 +45,40 @@ describe('nudge / tilt', () => {
     s.tMs += 2000;
     tickTilt(s, 2000);
     expect(s.nudge.history.length).toBe(0);
+  });
+});
+
+describe('processFixtureEvents — scoring & multiplier', () => {
+  it('scores 100 for a bumper hit', () => {
+    const s = createInitialState(0);
+    const ev: FixtureEvent[] = [{ type: 'bumper-hit', id: 0, point: { x: 0, y: 0 } }];
+    processFixtureEvents(s, ev);
+    expect(s.score).toBe(100);
+  });
+
+  it('completes drop bank → +5000, bank reset, multiplier ramp ×1→×2', () => {
+    const s = createInitialState(0);
+    s.score = 0;
+    const ev: FixtureEvent[] = [
+      { type: 'drop-target-hit', id: 0, point: { x: 0, y: 0 } },
+      { type: 'drop-target-hit', id: 1, point: { x: 0, y: 0 } },
+      { type: 'drop-target-hit', id: 2, point: { x: 0, y: 0 } },
+    ];
+    processFixtureEvents(s, ev);
+    expect(s.score).toBe(500 * 3 + 5000);
+    expect(s.multiplier).toBe(2);
+    expect(s.fixtures.dropTargets.every(t => !t.down)).toBe(true);
+  });
+
+  it('multiplier ramp caps at ×5', () => {
+    const s = createInitialState(0);
+    for (let bank = 0; bank < 5; bank++) {
+      processFixtureEvents(s, [
+        { type: 'drop-target-hit', id: 0, point: { x: 0, y: 0 } },
+        { type: 'drop-target-hit', id: 1, point: { x: 0, y: 0 } },
+        { type: 'drop-target-hit', id: 2, point: { x: 0, y: 0 } },
+      ]);
+    }
+    expect(s.multiplier).toBe(5);
   });
 });
