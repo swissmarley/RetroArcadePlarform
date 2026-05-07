@@ -61,6 +61,18 @@ describe('reflect', () => {
   });
 });
 
+import { resolveBallBall } from '../../../src/games/flipper/physics.js';
+
+describe('resolveBallBall', () => {
+  it('exchanges velocity components along the line of centres for equal masses', () => {
+    const a: Ball = { pos: { x: 0, y: 0 }, vel: { x: 100, y: 0 }, radius: 7, alive: true };
+    const b: Ball = { pos: { x: 13, y: 0 }, vel: { x: 0, y: 0 }, radius: 7, alive: true };
+    resolveBallBall(a, b);
+    expect(a.vel.x).toBeCloseTo(0);
+    expect(b.vel.x).toBeCloseTo(100);
+  });
+});
+
 import { stepBalls } from '../../../src/games/flipper/physics.js';
 import type { Ball } from '../../../src/games/flipper/entities.js';
 import { stepBallsWithFixtures } from '../../../src/games/flipper/simulation.js';

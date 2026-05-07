@@ -116,6 +116,23 @@ export function reflect(v: Vec2, n: Vec2, e: number): Vec2 {
 export interface StaticSegment { a: Vec2; b: Vec2; restitution: number }
 export interface CircleCollider { pos: Vec2; radius: number; restitution: number; onHit?: (ball: Ball, normal: Vec2) => void }
 
+export function resolveBallBall(a: Ball, b: Ball): void {
+  const delta = v2.sub(b.pos, a.pos);
+  const dist = v2.len(delta);
+  const sumR = a.radius + b.radius;
+  if (dist >= sumR || dist < 1e-9) return;
+  const n = v2.scale(delta, 1 / dist);
+  const overlap = sumR - dist;
+  a.pos = v2.sub(a.pos, v2.scale(n, overlap / 2));
+  b.pos = v2.add(b.pos, v2.scale(n, overlap / 2));
+  const va = v2.dot(a.vel, n);
+  const vb = v2.dot(b.vel, n);
+  if (vb - va >= 0) return;
+  const diff = (vb - va);
+  a.vel = v2.add(a.vel, v2.scale(n, diff));
+  b.vel = v2.sub(b.vel, v2.scale(n, diff));
+}
+
 export function stepBalls(
   balls: Ball[],
   dt: number,

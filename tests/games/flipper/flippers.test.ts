@@ -45,3 +45,26 @@ describe('applyFlipperContact', () => {
     expect(ball.vel.y).toBeLessThan(0);
   });
 });
+
+import { cradleClamp } from '../../../src/games/flipper/flippers.js';
+
+describe('cradleClamp', () => {
+  it('locks low-speed ball velocity to surface velocity of held flipper', () => {
+    const f = buildFlippers().left;
+    f.held = true;
+    f.angVel = 0.5;
+    const ball: Ball = { pos: { x: f.pivot.x + 30, y: f.pivot.y - 5 }, vel: { x: 5, y: 5 }, radius: 7, alive: true };
+    cradleClamp(ball, f);
+    expect(ball.vel.x).toBeCloseTo(2.5, 1);
+    expect(ball.vel.y).toBeCloseTo(15, 1);
+  });
+
+  it('does nothing when ball is fast or flipper not held', () => {
+    const f = buildFlippers().left;
+    f.held = false;
+    const ball: Ball = { pos: { x: f.pivot.x + 30, y: f.pivot.y - 5 }, vel: { x: 200, y: 0 }, radius: 7, alive: true };
+    const before = { ...ball.vel };
+    cradleClamp(ball, f);
+    expect(ball.vel).toEqual(before);
+  });
+});

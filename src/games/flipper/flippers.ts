@@ -1,6 +1,7 @@
 import {
   FLIPPER_LEN, FLIPPER_OMEGA,
   FLIPPER_RESTITUTION, FLIPPER_FRICTION,
+  V_CRADLE,
   type Flipper, type Ball, type Vec2,
 } from './entities.js';
 import { v2, reflect, sweptCircleSegment } from './physics.js';
@@ -53,4 +54,18 @@ export function sweepBallVsFlipper(
 
 function clamp(x: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, x));
+}
+
+export function cradleClamp(ball: Ball, f: Flipper): void {
+  if (!f.held) return;
+  if (v2.len(ball.vel) > V_CRADLE) return;
+  const seg = flipperSegment(f);
+  const ab = v2.sub(seg.b, seg.a);
+  const t = v2.dot(v2.sub(ball.pos, seg.a), ab) / v2.dot(ab, ab);
+  if (t < 0 || t > 1) return;
+  const nearest = v2.add(seg.a, v2.scale(ab, t));
+  const dist = v2.len(v2.sub(ball.pos, nearest));
+  if (dist > ball.radius * 3) return;
+  const r = v2.sub(ball.pos, f.pivot);
+  ball.vel = { x: -f.angVel * r.y, y: f.angVel * r.x };
 }
