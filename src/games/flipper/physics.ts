@@ -1,4 +1,9 @@
 import type { Vec2 } from './entities.js';
+import {
+  GRAVITY, AIR_DRAG, ROLL_FRICTION, V_ROLL,
+  SUBSTEPS_BASE, SUBSTEPS_MAX, V_HIGH,
+  type Ball,
+} from './entities.js';
 
 export const v2 = {
   add: (a: Vec2, b: Vec2): Vec2 => ({ x: a.x + b.x, y: a.y + b.y }),
@@ -106,4 +111,74 @@ export function reflect(v: Vec2, n: Vec2, e: number): Vec2 {
   const tangentPart = v2.sub(v, normalPart);
   const reflected = v2.sub(tangentPart, v2.scale(n, vn * e));
   return reflected;
+}
+
+export interface StaticSegment { a: Vec2; b: Vec2; restitution: number }
+export interface CircleCollider { pos: Vec2; radius: number; restitution: number; onHit?: (ball: Ball, normal: Vec2) => void }
+
+export function stepBalls(
+  balls: Ball[],
+  dt: number,
+  segments: StaticSegment[],
+  circles: CircleCollider[],
+): void {
+  for (const ball of balls) {
+    if (!ball.alive) continue;
+
+    // Apply global forces for the frame (velocity stored in px/frame)
+    ball.vel.y += GRAVITY * dt;
+    const speed = v2.len(ball.vel);
+    if (speed > 0) {
+      const dragFactor = Math.max(0, 1 - AIR_DRAG * speed * dt);
+      ball.vel = v2.scale(ball.vel, dragFactor);
+      if (speed < V_ROLL) {
+        const dec = ROLL_FRICTION * dt;
+        const newSpeed = Math.max(0, speed - dec);
+        ball.vel = v2.scale(v2.norm(ball.vel), newSpeed);
+      }
+    }
+
+    // Adaptive substep CCD: higher speeds get more passes to catch tunneling.
+    // remaining tracks the fraction of the frame's displacement left to process.
+    const speed2 = v2.len(ball.vel);
+    const substeps = speed2 > V_HIGH
+      ? Math.min(SUBSTEPS_MAX, SUBSTEPS_BASE + Math.ceil((speed2 - V_HIGH) / 250))
+      : SUBSTEPS_BASE;
+
+    let remaining = 1.0; // fraction of full-frame displacement remaining
+    for (let s = 0; s < substeps && remaining > 1e-9; s++) {
+      let earliest: { hit: SweptHit; e: number; circle?: CircleCollider } | null = null;
+      // Sweep full remaining displacement for CCD (velocity is in px/frame)
+      const disp = v2.scale(ball.vel, remaining);
+
+      for (const seg of segments) {
+        const h = sweptCircleSegment(ball.pos, disp, ball.radius, seg.a, seg.b);
+        if (h && (!earliest || h.toi < earliest.hit.toi)) {
+          earliest = { hit: h, e: seg.restitution };
+        }
+      }
+      for (const c of circles) {
+        const h = sweptCircleCircle(ball.pos, disp, ball.radius, c.pos, c.radius);
+        if (h && (!earliest || h.toi < earliest.hit.toi)) {
+          earliest = { hit: h, e: c.restitution, circle: c };
+        }
+      }
+
+      if (!earliest) {
+        ball.pos = v2.add(ball.pos, disp);
+        remaining = 0;
+        break;
+      }
+
+      const advance = v2.scale(disp, earliest.hit.toi);
+      ball.pos = v2.add(ball.pos, advance);
+      ball.pos = v2.add(ball.pos, v2.scale(earliest.hit.normal, 0.01));
+      ball.vel = reflect(ball.vel, earliest.hit.normal, earliest.e);
+      if (earliest.circle?.onHit) earliest.circle.onHit(ball, earliest.hit.normal);
+      remaining *= (1 - earliest.hit.toi);
+    }
+    if (remaining > 1e-9) {
+      ball.pos = v2.add(ball.pos, v2.scale(ball.vel, remaining));
+    }
+  }
 }

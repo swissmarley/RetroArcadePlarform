@@ -60,3 +60,30 @@ describe('reflect', () => {
     expect(out.y).toBeCloseTo(1);
   });
 });
+
+import { stepBalls } from '../../../src/games/flipper/physics.js';
+import type { Ball } from '../../../src/games/flipper/entities.js';
+
+describe('stepBalls', () => {
+  it('lets a free-falling ball accelerate under gravity', () => {
+    const balls: Ball[] = [{ pos: { x: 100, y: 100 }, vel: { x: 0, y: 0 }, radius: 7, alive: true }];
+    stepBalls(balls, 1 / 60, [], []);
+    expect(balls[0].vel.y).toBeGreaterThan(0);
+    expect(balls[0].pos.y).toBeGreaterThan(100);
+  });
+
+  it('reflects off a horizontal floor segment without tunneling', () => {
+    const balls: Ball[] = [{ pos: { x: 100, y: 50 }, vel: { x: 0, y: 1500 }, radius: 7, alive: true }];
+    const floor = [{ a: { x: 0, y: 100 }, b: { x: 200, y: 100 }, restitution: 1.0 }];
+    stepBalls(balls, 1 / 60, floor, []);
+    expect(balls[0].vel.y).toBeLessThan(0);
+    expect(balls[0].pos.y).toBeLessThan(100);
+  });
+
+  it('does not tunnel through a thin wall at very high speed', () => {
+    const balls: Ball[] = [{ pos: { x: 100, y: 0 }, vel: { x: 0, y: 6000 }, radius: 7, alive: true }];
+    const floor = [{ a: { x: 0, y: 100 }, b: { x: 200, y: 100 }, restitution: 0.7 }];
+    stepBalls(balls, 1 / 60, floor, []);
+    expect(balls[0].pos.y).toBeLessThan(100);
+  });
+});
