@@ -73,7 +73,8 @@ describe('stepBalls', () => {
   });
 
   it('reflects off a horizontal floor segment without tunneling', () => {
-    const balls: Ball[] = [{ pos: { x: 100, y: 50 }, vel: { x: 0, y: 1500 }, radius: 7, alive: true }];
+    // 5000 px/s * (1/60) s = ~83 px displacement; ball at y=50 reaches floor at y=100.
+    const balls: Ball[] = [{ pos: { x: 100, y: 50 }, vel: { x: 0, y: 5000 }, radius: 7, alive: true }];
     const floor = [{ a: { x: 0, y: 100 }, b: { x: 200, y: 100 }, restitution: 1.0 }];
     stepBalls(balls, 1 / 60, floor, []);
     expect(balls[0]!.vel.y).toBeLessThan(0);
@@ -81,7 +82,8 @@ describe('stepBalls', () => {
   });
 
   it('does not tunnel through a thin wall at very high speed', () => {
-    const balls: Ball[] = [{ pos: { x: 100, y: 0 }, vel: { x: 0, y: 6000 }, radius: 7, alive: true }];
+    // 12000 px/s * (1/60) = 200 px displacement, far exceeding the wall thickness.
+    const balls: Ball[] = [{ pos: { x: 100, y: 0 }, vel: { x: 0, y: 12000 }, radius: 7, alive: true }];
     const floor = [{ a: { x: 0, y: 100 }, b: { x: 200, y: 100 }, restitution: 0.7 }];
     stepBalls(balls, 1 / 60, floor, []);
     expect(balls[0]!.pos.y).toBeLessThan(100);

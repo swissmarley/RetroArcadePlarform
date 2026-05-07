@@ -125,7 +125,7 @@ export function stepBalls(
   for (const ball of balls) {
     if (!ball.alive) continue;
 
-    // Apply global forces for the frame (velocity stored in px/frame)
+    // Velocity is in px/s, dt is in seconds. Apply gravity + drag/friction first.
     ball.vel.y += GRAVITY * dt;
     const speed = v2.len(ball.vel);
     if (speed > 0) {
@@ -139,18 +139,17 @@ export function stepBalls(
     }
 
     // Adaptive substep CCD: higher speeds get more passes to catch tunneling.
-    // remaining tracks the fraction of the frame's displacement left to process.
     const speed2 = v2.len(ball.vel);
     const substeps = speed2 > V_HIGH
       ? Math.min(SUBSTEPS_MAX, SUBSTEPS_BASE + Math.ceil((speed2 - V_HIGH) / 250))
       : SUBSTEPS_BASE;
 
-    let remaining = 1.0; // fraction of full-frame displacement remaining
-    for (let s = 0; s < substeps && remaining > 1e-9; s++) {
-      let earliest: { hit: SweptHit; e: number; circle?: CircleCollider } | null = null;
-      // Sweep full remaining displacement for CCD (velocity is in px/frame)
-      const disp = v2.scale(ball.vel, remaining);
+    let remainingTime = dt;
+    for (let s = 0; s < substeps && remainingTime > 1e-9; s++) {
+      const stepTime = remainingTime;             // sweep the whole remaining time each substep
+      const disp = v2.scale(ball.vel, stepTime);  // displacement = vel * time
 
+      let earliest: { hit: SweptHit; e: number; circle?: CircleCollider } | null = null;
       for (const seg of segments) {
         const h = sweptCircleSegment(ball.pos, disp, ball.radius, seg.a, seg.b);
         if (h && (!earliest || h.toi < earliest.hit.toi)) {
@@ -166,19 +165,15 @@ export function stepBalls(
 
       if (!earliest) {
         ball.pos = v2.add(ball.pos, disp);
-        remaining = 0;
+        remainingTime = 0;
         break;
       }
 
-      const advance = v2.scale(disp, earliest.hit.toi);
-      ball.pos = v2.add(ball.pos, advance);
+      ball.pos = v2.add(ball.pos, v2.scale(disp, earliest.hit.toi));
       ball.pos = v2.add(ball.pos, v2.scale(earliest.hit.normal, 0.01));
       ball.vel = reflect(ball.vel, earliest.hit.normal, earliest.e);
       if (earliest.circle?.onHit) earliest.circle.onHit(ball, earliest.hit.normal);
-      remaining *= (1 - earliest.hit.toi);
-    }
-    if (remaining > 1e-9) {
-      ball.pos = v2.add(ball.pos, v2.scale(ball.vel, remaining));
+      remainingTime -= stepTime * earliest.hit.toi;
     }
   }
 }
