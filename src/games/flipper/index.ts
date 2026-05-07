@@ -61,7 +61,7 @@ export function advanceFrame(s: GameState, dtMs: number, ri: ResolvedInput): {
   if (s.phase.kind === 'bonusCount') {
     tickBonusCount(s, dtMs);
     s.phase.remainingMs -= dtMs;
-    if (!s.bonus.countingDown && s.phase.remainingMs <= 0) {
+    if (!s.bonus.countingDown) {
       if (s.ball >= BALLS_PER_GAME) {
         s.phase = { kind: 'gameOver', remainingMs: 2500 };
       } else {
