@@ -81,7 +81,16 @@ Plunger charges over ~1.2 s with a small randomised ceiling so skill-shot timing
 
 ## 4. Table Layout
 
-Portrait playfield, 240 × 320 px (matches the platform canvas convention; final values pinned in `entities.ts`):
+The platform canvas is 640 × 480 landscape. Pinball needs a portrait playfield, so the table is rendered as a centred portrait inset with cabinet-style sidebars (matching how a Williams cabinet looks from above):
+
+- **DMD strip (top)** — 640 × 56 px, score / ball # / multiplier / status messages
+- **Playfield (centred)** — 360 × 424 px portrait inset (`PF_X = 140, PF_Y = 56`)
+- **Left bezel (140 × 424 px)** — decorative cabinet trim, BONUS letters indicator, drop-target progress lights
+- **Right bezel (140 × 424 px)** — plunger gauge, ball-in-play indicator, nudge / tilt meter, controls hint
+
+All fixture coordinates in `table.ts` are expressed in *playfield-local* coordinates (origin at `PF_X, PF_Y`). The renderer translates by that offset; physics works in playfield-local space and never needs to know about the bezels.
+
+Sketch (playfield-local, origin top-left of the 360 × 424 inset):
 
 ```
    ┌─────────── DMD panel (score / ball / mult / messages) ─────────┐
