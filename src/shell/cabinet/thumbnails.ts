@@ -208,6 +208,17 @@ export const THUMBNAILS: Record<string, ThumbnailDrawer> = {
       ctx.fillRect(bx, h * 0.01, w * 0.12, h * 0.05);
     }
   },
+  flipper: (ctx, w, h) => {
+    ctx.fillStyle = '#0A0014';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#FF2A6D';
+    ctx.font = `${Math.floor(h * 0.18)}px "Press Start 2P", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FLIPPER', w / 2, h / 2);
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  },
   mario: (ctx, w, h) => {
     ctx.fillStyle = '#5c94fc';
     ctx.fillRect(0, 0, w, h);
