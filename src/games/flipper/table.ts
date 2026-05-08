@@ -65,13 +65,16 @@ export function buildFixtures(): Fixtures {
     // Top
     { a: { x: 60, y: top + 8 }, b: { x: w - 60, y: top + 8 }, restitution: wallR },
 
-    // Right wall + shooter cap
+    // Right wall + shooter cap (full height of playfield)
     { a: { x: w - 60, y: top + 8 }, b: { x: w, y: 60 }, restitution: wallR },
-    { a: { x: w, y: 60 }, b: { x: w, y: h - 110 }, restitution: wallR },
+    { a: { x: w, y: 60 }, b: { x: w, y: h }, restitution: wallR },
 
-    // Shooter lane interior
-    { a: { x: shooterLaneX, y: h - 110 }, b: { x: shooterLaneX, y: shooterTopY }, restitution: wallR },
+    // Shooter lane interior (left wall of the shooter, full height down to the floor)
+    { a: { x: shooterLaneX, y: h }, b: { x: shooterLaneX, y: shooterTopY }, restitution: wallR },
     { a: { x: shooterLaneX, y: shooterTopY }, b: { x: shooterLaneX - 30, y: shooterTopY - 20 }, restitution: wallR },
+
+    // Floor of the shooter lane — keeps the ball from falling out the bottom
+    { a: { x: shooterLaneX, y: h - 4 }, b: { x: w, y: h - 4 }, restitution: wallR },
   ];
 
   return {
