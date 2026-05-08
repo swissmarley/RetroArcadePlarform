@@ -91,6 +91,6 @@ describe('PaperboyState', () => {
     const pb = createPaperboy();
     expect(pb.papers).toBe(MAX_PAPERS);
     expect(pb.alive).toBe(true);
-    expect(pb.speed).toBe(1);
+    expect(pb.speed).toBe(0.8);
   });
 });

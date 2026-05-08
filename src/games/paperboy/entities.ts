@@ -1,6 +1,8 @@
 // ─── Screen dimensions ──────────────────────────────────────────────────────
 export const CANVAS_W = 640;
 export const CANVAS_H = 480;
+export const FULL_W = CANVAS_W;
+export const FULL_H = CANVAS_H;
 
 // ─── Street layout ──────────────────────────────────────────────────────────
 export const STREET_LEFT = 80;    // left edge of street
@@ -30,8 +32,8 @@ export const EXTRA_LIFE_SCORE = 10_000;
 export const MAX_PAPERS = 10;
 
 // ─── Progression ────────────────────────────────────────────────────────────
-export const BASE_SCROLL_SPEED = 0.06;  // px/ms
-export const MAX_SCROLL_SPEED = 0.22;
+export const BASE_SCROLL_SPEED = 0.12;  // px/ms at difficulty 0, speed 1.0
+export const MAX_SCROLL_SPEED = 0.40;
 export const SPEED_RAMP_SCORE = 50_000; // score at which max speed reached
 
 // ─── Obstacle types ─────────────────────────────────────────────────────────
@@ -46,7 +48,8 @@ export interface ObstacleDef {
 }
 
 export const OBSTACLE_DEFS: Record<ObstacleType, ObstacleDef> = {
-  tire:         { type: 'tire',         unlockScore: 0,     speed: 0.08, width: 20, height: 20 },
+  // 'tire' is rendered as a manhole — a static road feature with no motion.
+  tire:         { type: 'tire',         unlockScore: 0,     speed: 0,    width: 22, height: 22 },
   dog:          { type: 'dog',          unlockScore: 0,     speed: 0.10, width: 24, height: 16 },
   rcCar:        { type: 'rcCar',        unlockScore: 2000,  speed: 0.12, width: 22, height: 14 },
   skateboarder: { type: 'skateboarder', unlockScore: 5000,  speed: 0.14, width: 20, height: 24 },
@@ -75,13 +78,10 @@ export interface House {
 
 // ─── Paper ──────────────────────────────────────────────────────────────────
 export interface Paper {
-  x: number;
-  y: number;
-  worldY: number;
-  targetX: number;
-  targetY: number;
+  worldX: number;    // target X in world space (house center)
+  worldY: number;    // target Y in world space (matches house worldY)
   side: 'left' | 'right';
-  t: number;           // 0→1 flight progress
+  t: number;         // 0→1 flight progress
 }
 
 // ─── Paperboy state ─────────────────────────────────────────────────────────
@@ -99,7 +99,7 @@ export function createPaperboy(): PaperboyState {
   return {
     x: PB_SCREEN_X,
     y: PB_SCREEN_Y,
-    speed: 1,
+    speed: 0.8,
     steer: 0,
     papers: MAX_PAPERS,
     alive: true,
@@ -144,6 +144,19 @@ export interface GameState {
 export const READY_MS = 2000;
 export const DEATH_MS = 1000;
 export const OVER_MS = 2000;
+
+// ─── Camera projection ──────────────────────────────────────────────────────
+// World Y grows as the paperboy bikes forward. Distance ahead of the camera
+// is `worldY - offset`: a large positive value means the entity is far ahead
+// (drawn near the horizon), zero means it's at the player's screen line, and
+// negative means it has been passed and should scroll off the bottom.
+export const HORIZON_Y = CURB_Y;          // top of the street area (distant)
+export const NEAR_LINE_Y = STREET_BOTTOM - 20; // where d=0 maps to (just above feet)
+export const VIEW_RANGE = NEAR_LINE_Y - HORIZON_Y; // 300px of visible road
+
+export function worldYToScreen(worldY: number, offset: number): number {
+  return NEAR_LINE_Y - (worldY - offset);
+}
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

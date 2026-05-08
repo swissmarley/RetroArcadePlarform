@@ -100,25 +100,27 @@ export function drawObstacle(
 
   switch (type) {
     case 'tire': {
-      ctx.fillStyle = '#333';
+      // Manhole cover — a static disc set into the asphalt. No bounce, no spin.
+      ctx.fillStyle = '#3a3a3a';
       ctx.beginPath();
-      // Bouncing tire
-      const bounce = Math.abs(Math.sin(wobblePhase * 3)) * 4;
-      ctx.arc(0, -bounce, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#555';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#1f1f1f';
+      ctx.lineWidth = 1;
       ctx.stroke();
-      // Tread marks
+      // Inner ring
       ctx.strokeStyle = '#555';
       ctx.lineWidth = 1;
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6 - bounce);
-        ctx.lineTo(Math.cos(a) * 9, Math.sin(a) * 9 - bounce);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.stroke();
+      // Cross detail typical of utility covers
+      ctx.beginPath();
+      ctx.moveTo(-7, 0);
+      ctx.lineTo(7, 0);
+      ctx.moveTo(0, -7);
+      ctx.lineTo(0, 7);
+      ctx.stroke();
       break;
     }
     case 'dog': {
@@ -300,7 +302,7 @@ export function drawSky(ctx: CanvasRenderingContext2D): void {
   ctx.fillRect(0, 0, 640, 120);
 }
 
-export function drawStreet(ctx: CanvasRenderingContext2D): void {
+export function drawStreet(ctx: CanvasRenderingContext2D, scrollOffset = 0): void {
   // Sidewalks
   ctx.fillStyle = '#b0b0b0';
   ctx.fillRect(0, 120, 640, 360);
@@ -317,10 +319,18 @@ export function drawStreet(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#555';
   ctx.fillRect(80, 120, 480, 360);
 
-  // Center line dashes
+  // Center line dashes — scroll with the world so the road feels alive.
+  // World moves up as scrollOffset grows (matching house motion), so dashes
+  // shift up by (offset % period). One extra period of dashes is drawn above
+  // the curb and clipped to keep the bottom continuously filled.
   ctx.fillStyle = '#ffe600';
-  for (let sy = 120; sy < 480; sy += 40) {
-    ctx.fillRect(316, sy, 8, 20);
+  const dashPeriod = 40;
+  const dashH = 20;
+  const yShift = ((scrollOffset % dashPeriod) + dashPeriod) % dashPeriod;
+  for (let sy = 120 - yShift; sy < 480; sy += dashPeriod) {
+    const top = Math.max(120, sy);
+    const bottom = Math.min(480, sy + dashH);
+    if (bottom > top) ctx.fillRect(316, top, 8, bottom - top);
   }
 
   // Curbs

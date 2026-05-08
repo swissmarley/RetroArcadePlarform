@@ -11,6 +11,8 @@ import {
   OBSTACLE_DEFS,
   CANVAS_W, CANVAS_H,
   STREET_LEFT, STREET_RIGHT,
+  PB_SCREEN_Y,
+  worldYToScreen,
 } from './entities.js';
 import { renderScene } from './render.js';
 import { createStreet, tickStreet, throwPaper, checkPaperLandings } from './street.js';
@@ -24,6 +26,7 @@ class PaperboyInstance implements GameInstance {
   private animAccum = 0;
   private animFrame = 0;
   private sfxQueue: string | null = null;
+  private elapsedMs = 0;
 
   constructor(private host: GameHost, private services: Services) {
     const highScore = this.services.scores.get()[0]?.score ?? 0;
@@ -55,8 +58,12 @@ class PaperboyInstance implements GameInstance {
       this.sfxQueue = null;
     }
 
-    // Update difficulty based on score
-    this.state.difficulty = Math.min(1, this.state.score / SPEED_RAMP_SCORE);
+    this.elapsedMs += dtMs;
+
+    // Difficulty = max of score-based and time-based ramps
+    const scoreDifficulty = Math.min(1, this.state.score / SPEED_RAMP_SCORE);
+    const timeDifficulty = Math.min(1, this.elapsedMs / 180000); // 3 min to max
+    this.state.difficulty = Math.max(scoreDifficulty, timeDifficulty);
 
     // Obstacle unlocking
     for (const def of Object.values(OBSTACLE_DEFS)) {
@@ -98,26 +105,33 @@ class PaperboyInstance implements GameInstance {
   private tickPlaying(dtMs: number, input: InputFrame): void {
     const pb = this.state.paperboy;
 
-    // ── Speed control (up/down) ──────────────────────────────────────
-    if (input.held.has('up') || input.axis.y < -0.3) {
-      pb.speed = Math.min(2, pb.speed + 0.02 * dtMs);
-    } else if (input.held.has('down') || input.axis.y > 0.3) {
-      pb.speed = Math.max(0.2, pb.speed - 0.02 * dtMs);
-    }
-
     // ── Steering (left/right) ───────────────────────────────────────
     if (input.held.has('left') || input.axis.x < -0.3) {
       pb.steer = Math.max(-1, pb.steer - 0.06);
     } else if (input.held.has('right') || input.axis.x > 0.3) {
       pb.steer = Math.min(1, pb.steer + 0.06);
     } else {
-      // Drift back to center
       pb.steer *= 0.9;
     }
 
-    // Apply steering to position
     pb.x += pb.steer * 0.15 * dtMs;
     pb.x = Math.max(STREET_LEFT + 10, Math.min(STREET_RIGHT - 10, pb.x));
+
+    // ── Vertical dodging (up/down) ──────────────────────────────────
+    const vyMin = PB_SCREEN_Y - 80;
+    const vyMax = PB_SCREEN_Y + 40;
+    if (input.held.has('up') || input.axis.y < -0.3) {
+      pb.y = Math.max(vyMin, pb.y - 0.18 * dtMs);
+    } else if (input.held.has('down') || input.axis.y > 0.3) {
+      pb.y = Math.min(vyMax, pb.y + 0.18 * dtMs);
+    } else {
+      // Drift back to default position
+      if (pb.y < PB_SCREEN_Y) pb.y = Math.min(PB_SCREEN_Y, pb.y + 0.08 * dtMs);
+      else if (pb.y > PB_SCREEN_Y) pb.y = Math.max(PB_SCREEN_Y, pb.y - 0.08 * dtMs);
+    }
+
+    // ── Auto speed: ramps with difficulty ────────────────────────────
+    pb.speed = 0.8 + this.state.difficulty * 0.4;
 
     // ── Throw papers (A = left, B = right) ──────────────────────────
     if (input.pressed.has('a') && pb.papers > 0) {
@@ -143,7 +157,7 @@ class PaperboyInstance implements GameInstance {
     // ── Scroll speed calculation ────────────────────────────────────
     const speedFactor = BASE_SCROLL_SPEED
       + (MAX_SCROLL_SPEED - BASE_SCROLL_SPEED) * this.state.difficulty;
-    const scrollSpeed = speedFactor * pb.speed * 60; // px per ms
+    const scrollSpeed = speedFactor * pb.speed; // px per ms
 
     // ── Tick the street ─────────────────────────────────────────────
     tickStreet(
@@ -162,20 +176,16 @@ class PaperboyInstance implements GameInstance {
     if (result.score !== this.state.score) {
       this.state.score = result.score;
       if (result.sfx) this.sfxQueue = result.sfx;
-
-      // Track deliveries
-      const prevDelivered = this.state.housesDelivered;
-      this.state.housesDelivered = this.state.street.houses.filter(
-        h => h.subscriber && h.delivered,
-      ).length;
-      if (this.state.housesDelivered > prevDelivered) {
-        this.services.vibrate?.([30]);
-      }
+    }
+    if (result.subscriberDeliveries > 0) {
+      // Cumulative count — deliveries persist after houses scroll off-screen.
+      this.state.housesDelivered += result.subscriberDeliveries;
+      this.services.vibrate?.([30]);
     }
 
     // ── Collision with obstacles ────────────────────────────────────
     for (const obs of this.state.street.obstacles) {
-      const obsScreenY = 120 + (obs.worldY - this.state.street.offset);
+      const obsScreenY = worldYToScreen(obs.worldY, this.state.street.offset);
       const dx = Math.abs(pb.x - obs.x);
       const dy = Math.abs(pb.y - obsScreenY);
       const def = OBSTACLE_DEFS[obs.type];

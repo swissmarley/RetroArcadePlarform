@@ -46,11 +46,21 @@ export interface Scene {
 }
 
 export function fitToCanvas(ctx: CanvasRenderingContext2D, cw: number, ch: number): void {
+  // Clear the full canvas (including any letterbox margins) before applying the
+  // fit transform, so transient draws outside the FULL_W×FULL_H game area don't
+  // accumulate as artifacts across frames.
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, cw, ch);
   const scale = Math.min(cw / FULL_W, ch / FULL_H);
   const dx = Math.floor((cw - FULL_W * scale) / 2);
   const dy = Math.floor((ch - FULL_H * scale) / 2);
   ctx.translate(dx, dy);
   ctx.scale(scale, scale);
+  // Clip drawing to the game's logical area so ghost sprites that overflow the
+  // maze (e.g. mid tunnel-wrap) don't paint into the letterbox margins.
+  ctx.beginPath();
+  ctx.rect(0, 0, FULL_W, FULL_H);
+  ctx.clip();
 }
 
 let mazeBakeBlue: HTMLCanvasElement | null = null;

@@ -1,8 +1,9 @@
 import type { GameState } from './entities.js';
 import {
-  CANVAS_W, CANVAS_H, CURB_Y,
-  STREET_BOTTOM,
-  HOUSE_W, HOUSE_H,
+  CANVAS_W, CANVAS_H,
+  HOUSE_H,
+  PB_SCREEN_X, PB_SCREEN_Y,
+  worldYToScreen,
 } from './entities.js';
 import {
   drawPaperboy, drawObstacle, drawHouse, drawPaper,
@@ -16,15 +17,15 @@ export function renderScene(
 ): void {
   ctx.save();
 
+  const { street } = state;
+
   // Background
   drawSky(ctx);
-  drawStreet(ctx);
-
-  const { street } = state;
+  drawStreet(ctx, street.offset);
 
   // ─── Houses ──────────────────────────────────────────────────────────
   for (const house of street.houses) {
-    const screenY = CURB_Y + (house.worldY - street.offset);
+    const screenY = worldYToScreen(house.worldY, street.offset);
     // Skip houses off screen
     if (screenY < -HOUSE_H || screenY > CANVAS_H + HOUSE_H) continue;
 
@@ -33,15 +34,22 @@ export function renderScene(
 
   // ─── Obstacles ───────────────────────────────────────────────────────
   for (const obs of street.obstacles) {
-    const screenY = CURB_Y + (obs.worldY - street.offset);
+    const screenY = worldYToScreen(obs.worldY, street.offset);
     if (screenY < -30 || screenY > CANVAS_H + 30) continue;
     drawObstacle(ctx, obs.x, screenY, obs.type, obs.wobblePhase);
   }
 
   // ─── Papers in flight ────────────────────────────────────────────────
   for (const paper of street.papers) {
-    const screenY = CURB_Y + (paper.worldY - street.offset);
-    drawPaper(ctx, paper.x, screenY);
+    const targetScreenX = paper.worldX;
+    const targetScreenY = worldYToScreen(paper.worldY, street.offset);
+    const t = paper.t;
+    const px = PB_SCREEN_X + (targetScreenX - PB_SCREEN_X) * t;
+    const py = PB_SCREEN_Y + (targetScreenY - PB_SCREEN_Y) * t - Math.sin(t * Math.PI) * 40;
+    // Only draw if on screen
+    if (py > -10 && py < CANVAS_H + 10) {
+      drawPaper(ctx, px, py);
+    }
   }
 
   // ─── Paperboy ────────────────────────────────────────────────────────

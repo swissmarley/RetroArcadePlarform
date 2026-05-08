@@ -42,13 +42,14 @@ class FroggerInstance implements GameInstance {
     let dx = 0, dy = 0;
     let wantHop = false;
 
-    if (_input.pressed.has('up') || _input.held.has('up') || _input.axis.y < -0.3) {
+    // Only hop on newly-pressed keys (one press = one hop, like original arcade)
+    if (_input.pressed.has('up')) {
       dy = -1; wantHop = true;
-    } else if (_input.pressed.has('down') || _input.held.has('down') || _input.axis.y > 0.3) {
+    } else if (_input.pressed.has('down')) {
       dy = 1; wantHop = true;
-    } else if (_input.pressed.has('left') || _input.held.has('left') || _input.axis.x < -0.3) {
+    } else if (_input.pressed.has('left')) {
       dx = -1; wantHop = true;
-    } else if (_input.pressed.has('right') || _input.held.has('right') || _input.axis.x > 0.3) {
+    } else if (_input.pressed.has('right')) {
       dx = 1; wantHop = true;
     }
 
