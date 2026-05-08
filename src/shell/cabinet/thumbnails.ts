@@ -208,6 +208,44 @@ export const THUMBNAILS: Record<string, ThumbnailDrawer> = {
       ctx.fillRect(bx, h * 0.01, w * 0.12, h * 0.05);
     }
   },
+  flipper: (ctx, w, h) => {
+    ctx.fillStyle = '#0A0014';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#1A0030';
+    ctx.fillRect(w * 0.12, h * 0.10, w * 0.76, h * 0.85);
+    // Pop bumper
+    ctx.fillStyle = '#FF2A6D';
+    ctx.beginPath();
+    ctx.arc(w * 0.50, h * 0.32, h * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(1, h * 0.012);
+    ctx.stroke();
+    // Ball
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(w * 0.55, h * 0.55, h * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    // Two flipper bars near bottom
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = h * 0.05;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.32, h * 0.78);
+    ctx.lineTo(w * 0.46, h * 0.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, h * 0.78);
+    ctx.lineTo(w * 0.54, h * 0.85);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    // Title
+    ctx.fillStyle = '#FFE66D';
+    ctx.font = `${Math.floor(h * 0.10)}px "Press Start 2P", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText('FLIPPER', w / 2, h * 0.96);
+    ctx.textAlign = 'start';
+  },
   mario: (ctx, w, h) => {
     ctx.fillStyle = '#5c94fc';
     ctx.fillRect(0, 0, w, h);

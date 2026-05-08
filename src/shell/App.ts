@@ -20,6 +20,7 @@ import donkeykong from '../games/donkeykong/index.js';
 import paperboy from '../games/paperboy/index.js';
 import frogger from '../games/frogger/index.js';
 import mario from '../games/mario/index.js';
+import flipper from '../games/flipper/index.js';
 
 const SPECS: CabinetSpec[] = [
   { id: 'snake',     title: 'SNAKE',     locked: false },
@@ -32,6 +33,7 @@ const SPECS: CabinetSpec[] = [
   { id: 'donkeykong',  title: 'DONKEY KONG', locked: false },
   { id: 'mario',       title: 'SUPER MARIO', locked: false },
   { id: 'paperboy',    title: 'PAPERBOY',    locked: false },
+  { id: 'flipper',     title: 'FLIPPER',     locked: false },
 ];
 
 const GAMES: Record<string, GameModule> = {
@@ -45,6 +47,7 @@ const GAMES: Record<string, GameModule> = {
   paperboy,
   frogger,
   mario,
+  flipper,
 };
 
 type Phase =

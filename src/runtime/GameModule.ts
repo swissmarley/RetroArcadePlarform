@@ -26,7 +26,19 @@ export type SfxName =
   | 'paper-throw'
   | 'paper-hit'
   | 'paper-miss'
-  | 'bike-crash';
+  | 'bike-crash'
+  | 'flipper'
+  | 'bumper'
+  | 'slingshot'
+  | 'drop-target'
+  | 'spinner'
+  | 'lock-saucer'
+  | 'multiball-start'
+  | 'jackpot'
+  | 'tilt-warning'
+  | 'tilt'
+  | 'plunger-release'
+  | 'bonus-count';
 
 export type AmbientName = 'floor-hum';
 
