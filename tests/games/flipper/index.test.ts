@@ -21,7 +21,12 @@ describe('drainAndProgress', () => {
     s.phase = { kind: 'inPlay' };
     drainAndProgress(s);
     s.bonus.countingDown = false;
-    advanceFrame(s, 16, { left: false, right: false, plunger: false, nudge: 'none', start: false });
+    // Advance through the 2-second bonus-count pause until the transition fires.
+    const noInput = { left: false, right: false, plunger: false, nudge: 'none' as const, start: false };
+    for (let i = 0; i < 200; i++) {
+      advanceFrame(s, 16, noInput);
+      if ((s.phase as GameState['phase']).kind === 'gameOver') break;
+    }
     expect((s.phase as GameState['phase']).kind).toBe('gameOver');
   });
 });

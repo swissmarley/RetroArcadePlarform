@@ -19,7 +19,7 @@ import {
   applyNudge, tickTilt,
   processFixtureEvents, processTriggerEvents,
   startBonusCount, tickBonusCount,
-  tickSaucer,
+  tickSaucer, awardSkillShot,
 } from './rules.js';
 
 export interface ResolvedInput {
@@ -62,7 +62,7 @@ export function advanceFrame(s: GameState, dtMs: number, ri: ResolvedInput): {
   if (s.phase.kind === 'bonusCount') {
     tickBonusCount(s, dtMs);
     s.phase.remainingMs -= dtMs;
-    if (!s.bonus.countingDown) {
+    if (!s.bonus.countingDown && s.phase.remainingMs <= 0) {
       if (s.ball >= BALLS_PER_GAME) {
         s.phase = { kind: 'gameOver', remainingMs: 2500 };
       } else {
@@ -70,6 +70,9 @@ export function advanceFrame(s: GameState, dtMs: number, ri: ResolvedInput): {
         s.bonus = { letters: 0, bankClears: 0, countingDown: false, remaining: 0 };
         s.nudge.tilted = false;
         s.fixtures.rolloverLanes.forEach(l => { l.lit = 'off'; });
+        // Re-arm lock orbit progression for the new ball
+        s.multiball.orbitsToNextLock = 3;
+        s.fixtures.saucer.capturing = false;
         s.phase = { kind: 'ready', remainingMs: 1500 };
       }
     }
@@ -94,11 +97,13 @@ export function advanceFrame(s: GameState, dtMs: number, ri: ResolvedInput): {
   s.plunger.charging = ri.plunger;
   plungerCharge(s, dtMs);
   if (!ri.plunger && s.plunger.charge > 0) {
+    const charge = s.plunger.charge;
     const v = plungerRelease(s);
     const sb = s.balls.find(b => b.alive && b.pos.x > PF_W - 30 && b.pos.y > PF_H - 110);
     if (sb) {
       sb.vel.y = -v;
       s.sfxQueue.push('plunger-release');
+      if (charge >= 0.85 && charge <= 0.95) awardSkillShot(s);
     }
   }
 

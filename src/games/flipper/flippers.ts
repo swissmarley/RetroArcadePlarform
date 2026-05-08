@@ -65,7 +65,8 @@ export function cradleClamp(ball: Ball, f: Flipper): void {
   if (t < 0 || t > 1) return;
   const nearest = v2.add(seg.a, v2.scale(ab, t));
   const dist = v2.len(v2.sub(ball.pos, nearest));
-  if (dist > ball.radius * 3) return;
-  const r = v2.sub(ball.pos, f.pivot);
+  if (dist > ball.radius + 1.5) return;
+  // Surface velocity at the contact point: ω × r where r = (contact - pivot).
+  const r = v2.sub(nearest, f.pivot);
   ball.vel = { x: -f.angVel * r.y, y: f.angVel * r.x };
 }

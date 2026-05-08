@@ -49,14 +49,29 @@ describe('applyFlipperContact', () => {
 import { cradleClamp } from '../../../src/games/flipper/flippers.js';
 
 describe('cradleClamp', () => {
-  it('locks low-speed ball velocity to surface velocity of held flipper', () => {
+  it('locks low-speed ball velocity to surface velocity at the contact point', () => {
     const f = buildFlippers().left;
     f.held = true;
     f.angVel = 0.5;
-    const ball: Ball = { pos: { x: f.pivot.x + 30, y: f.pivot.y - 5 }, vel: { x: 5, y: 5 }, radius: 7, alive: true };
+    // Place the ball directly on the flipper segment, halfway along the bar.
+    const tipDir = { x: Math.cos(f.angleRad), y: Math.sin(f.angleRad) };
+    const halfway = { x: f.pivot.x + 25 * tipDir.x, y: f.pivot.y + 25 * tipDir.y };
+    const ball: Ball = { pos: halfway, vel: { x: 5, y: 5 }, radius: 7, alive: true };
     cradleClamp(ball, f);
-    expect(ball.vel.x).toBeCloseTo(2.5, 1);
-    expect(ball.vel.y).toBeCloseTo(15, 1);
+    // Surface vel at contact = ω × r where r = (contact - pivot) = 25 * tipDir
+    // ω × r in 2D = (-ω*r.y, ω*r.x)
+    expect(ball.vel.x).toBeCloseTo(-0.5 * 25 * tipDir.y, 2);
+    expect(ball.vel.y).toBeCloseTo(0.5 * 25 * tipDir.x, 2);
+  });
+
+  it('does nothing when the ball is too far from the flipper segment', () => {
+    const f = buildFlippers().left;
+    f.held = true;
+    f.angVel = 0.5;
+    const ball: Ball = { pos: { x: f.pivot.x + 30, y: f.pivot.y - 30 }, vel: { x: 5, y: 5 }, radius: 7, alive: true };
+    const before = { ...ball.vel };
+    cradleClamp(ball, f);
+    expect(ball.vel).toEqual(before);
   });
 
   it('does nothing when ball is fast or flipper not held', () => {

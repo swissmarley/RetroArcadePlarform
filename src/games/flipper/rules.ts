@@ -123,9 +123,12 @@ export function processTriggerEvents(s: GameState, events: TriggerEvent[]): void
         break;
       case 'orbit':
         s.score += 2000;
-        s.multiball.orbitsToNextLock = Math.max(0, s.multiball.orbitsToNextLock - 1);
-        if (s.multiball.orbitsToNextLock === 0) {
-          s.fixtures.saucer.capturing = true;
+        // No further locks during multiball — the lock saucer is busy/disabled.
+        if (!s.multiball.active) {
+          s.multiball.orbitsToNextLock = Math.max(0, s.multiball.orbitsToNextLock - 1);
+          if (s.multiball.orbitsToNextLock === 0) {
+            s.fixtures.saucer.capturing = true;
+          }
         }
         break;
       case 'saucer-lock': {
@@ -150,6 +153,8 @@ export function processTriggerEvents(s: GameState, events: TriggerEvent[]): void
             });
           }
           s.multiball.locks = 0;
+          // Disable further lock arming until multiball ends and a new ball starts.
+          s.multiball.orbitsToNextLock = Number.POSITIVE_INFINITY;
         } else {
           s.multiball.orbitsToNextLock = 2;
         }
